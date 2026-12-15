@@ -22,6 +22,17 @@ function crop(grid) {              // drop empty rows at the top and empty colum
   return rows.map(r => r.slice(0, w));
 }
 
+function despeckle(grid) {         // drop pixels that touch no other pixel
+  return grid.map((r, y) => [...r].map((ch, x) => {
+    if (ch === '.') return ch;
+    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+      if (!dx && !dy) continue; const n = (grid[y + dy] || '')[x + dx]; if (n && n !== '.') return ch;
+    }
+    return '.';
+  }).join(''));
+}
+const finish = g => crop(despeckle(g));
+
 // ================= BRAWLER =================
 {
   const L = rd('brawler');                                  // 27 lines
@@ -35,17 +46,17 @@ function crop(grid) {              // drop empty rows at the top and empty colum
     '......ooapppppo', '.......opppPPpo', '.......oppoopPo', '.......oppoopPo', '.......oppoopPo', '.......oppoopPo',
     '.......oPpo.opo', '.......oPpo..opo', '.......oPpo..offo', '.......offo...ooo', '......offffo', '......ooooo']));
   // attack 1: hammer raised overhead (5 extra rows above the head)
-  const head5 = ['|.oooooo', '|.oMMMMo', '|.oHmmMo', '|.oMMMMo', '|.oooooo'];
+  const head5 = ['|.oooooo', '|.ogMMgo', '|.oHmmMo', '|.ogMMgo', '|.oooooo'];
   wr('brawler', 'atk1', head5.concat(L.map((l, i) => left[i] + '|' + (i <= 10 ? '...ww..' : zone[i]))));
   // attack 2: hammer slams down in front
-  const slam = ['.oooooo', '.oMMMMo', '.oHmmMo', '.oMMMMo', '.oooooo'];
+  const slam = ['.oooooo', '.ogMMgo', '.oHmmMo', '.ogMMgo', '.oooooo'];
   wr('brawler', 'atk2', L.map((l, i) => left[i] + '|' + (i <= 10 ? '' : i >= 22 ? slam[i - 22] : zone[i])));
   // die 1: knees buckle, hammer drops
   const upper = left.slice(0, 16).map(l => l + '|');
   wr('brawler', 'die1', upper.concat(['.......oppppppo|', '......offfpppoffo|', '......ooooooooooo|.oMMMMo'].map((l, i) => i === 1 ? l + '.oHmmMo' : l)));
   // die 2: lying on its back, head to the left (rotated from idle without the hammer)
   const body = toGrid(left.map(l => l + '|'));
-  wr('brawler', 'die2', crop(rotCCW(body)));
+  wr('brawler', 'die2', finish(rotCCW(body)));
 }
 
 // ================= BLIGHTCASTER =================
@@ -58,9 +69,24 @@ function crop(grid) {              // drop empty rows at the top and empty colum
   };
   const base = L.map(strip);
   const feet = f => L.slice(0, 25).concat(f);
-  wr('blightcaster', 'walkA', feet(['.....offo....offfo.', '....offffo..offffo.', '....oooooo..oooooo.']));
-  wr('blightcaster', 'walkB', feet(['......offoofffo....', '.....offffffffo....', '.....oooooooooo....']));
-  wr('blightcaster', 'atk1', L);
+  // robe sway: the hem rows swing 1px, staff pole stays put
+  const sway = dx => L.slice(0, 25).map((l, i) => {
+    if (i < 19 || i > 24 || !dx) return l;
+    const body = strip(l, i), W = 24, a = Array(W).fill('.');
+    for (let k = 0; k < body.length; k++) { const j = k + dx; if (j >= 0 && j < W) a[j] = body[k]; }
+    for (let k = body.length; k < l.length; k++) a[k] = l[k];   // staff stays at its columns
+    return a.join('').replace(/\.+$/, '');
+  });
+  wr('blightcaster', 'walkA', sway(1).concat(['.....offo....offfo.', '....offffo..offffo.', '....oooooo..oooooo.']));
+  wr('blightcaster', 'walkB', sway(-1).concat(['......offoofffo....', '.....offffffffo....', '.....oooooooooo....']));
+  // charge: arm out, small orb gathering at the staff tip
+  const charge = base.slice();
+  charge[9] = '.....occLcccccCo....g';
+  charge[10] = '.....occcccccccCo..gGg';
+  charge[11] = '....osoccccgcccCsswGGg';
+  charge[12] = '....ssoccccccccCsswgGg';
+  charge[13] = '.....soccccccccCo..gg';
+  wr('blightcaster', 'atk1', charge);
   // cast: staff thrust forward, orb flares at the tip (rows 11-14)
   const cast = base.slice();
   cast[10] = '.....occcccccccCo...gGg.';
@@ -71,6 +97,6 @@ function crop(grid) {              // drop empty rows at the top and empty colum
   // die 1: robe slumps (middle rows removed), staff dropped
   wr('blightcaster', 'die1', base.slice(0, 14).concat(base.slice(22)));
   // die 2: lying on its back
-  wr('blightcaster', 'die2', crop(rotCCW(toGrid(base))));
+  wr('blightcaster', 'die2', finish(rotCCW(toGrid(base))).slice(0, -1));   // last row is the dangling hand, reads as a stray pixel
 }
 console.log('frames written');

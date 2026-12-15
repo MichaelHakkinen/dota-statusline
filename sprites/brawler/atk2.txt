@@ -1,10 +1,10 @@
 .........ooooo|
-........ossssso|
-.......osshsssso|
-.......ossssssso|
-.......ossssskeo|
-.......ossssssso|
-........oNNNNNo|
+........ohhssso|
+.......oshhsssso|
+.......orrrrrrro|
+.......ossNNekso|
+.......ossssssSo|
+........oBBBBBo|
 .......oaoNNNoao|
 ......oaHaaaaaaao|
 .....oaaHaaaaaaAo|
@@ -21,7 +21,7 @@
 .......oppo.pPo|...ww..
 .......oppo.pPo|...ww..
 .......oPpo.opo|.oooooo
-.......oPpo.opo|.oMMMMo
+.......oPpo.opo|.ogMMgo
 ......offo..offo|.oHmmMo
-.....offffo.offfo|.oMMMMo
+.....offffo.offfo|.ogMMgo
 .....ooooo..oooo|.oooooo

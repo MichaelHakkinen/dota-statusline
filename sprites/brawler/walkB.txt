@@ -1,10 +1,10 @@
 .........ooooo|
-........ossssso|.oooooo
-.......osshsssso|.oMMMMo
-.......ossssssso|.oHmmMo
-.......ossssskeo|.oHmmMo
-.......ossssssso|.oMMMMo
-........oNNNNNo|.oooooo
+........ohhssso|.oooooo
+.......oshhsssso|.ogMMgo
+.......orrrrrrro|.oHmmMo
+.......ossNNekso|.oHmmMo
+.......ossssssSo|.ogMMgo
+........oBBBBBo|.oooooo
 .......oaoNNNoao|...ww..
 ......oaHaaaaaaao|...ww..
 .....oaaHaaaaaaAo|...ww..
