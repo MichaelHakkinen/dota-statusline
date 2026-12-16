@@ -188,6 +188,9 @@ static class Updator
             if (!dry) File.Delete(f);
             Log("removed stale " + rel);
         }
+        if (dry) return;
+        foreach (var d in Directory.GetDirectories(dst, "*", SearchOption.AllDirectories))   // drop folders left empty
+            if (Directory.Exists(d) && Directory.GetFileSystemEntries(d).Length == 0) { Directory.Delete(d); Log("removed empty folder " + d.Substring(dst.Length).TrimStart('\\', '/')); }
     }
 
     static bool NodeOnPath()
