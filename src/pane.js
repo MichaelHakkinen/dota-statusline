@@ -19,12 +19,25 @@ function loadFrame(d, pal, f) {
   const list = []; full.slice(-SH).forEach((row, gy) => [...row].forEach((ch, gx) => { if (ch !== '.' && pal[ch]) list.push([gx, gy, pal[ch]]); }));
   return { list, gw };
 }
-function loadHero(name, bolt) {
-  const d = path.join(DIR, 'sprites', name), pal = JSON.parse(fs.readFileSync(path.join(d, 'palette.json'), 'utf8'));
-  const frames = {}; for (const f of FRAMES) frames[f] = loadFrame(d, pal, f) || frames.idle;
-  return { name, frames, bolt };
+const BUILTIN = [{ id: 'axe', name: 'Axe', bolt: [255, 110, 50] }, { id: 'necrolyte', name: 'Necrophos', bolt: [150, 230, 70] }];
+function loadHero(e) {
+  const d = path.join(DIR, 'sprites', e.id), pal = JSON.parse(fs.readFileSync(path.join(d, 'palette.json'), 'utf8'));
+  const frames = { idle: loadFrame(d, pal, 'idle') }; if (!frames.idle || !frames.idle.list.length) throw new Error('no idle frame');
+  for (const f of FRAMES) if (f !== 'idle') frames[f] = loadFrame(d, pal, f) || frames.idle;     // missing frame -> idle
+  let x0 = 1e9, x1 = -1, top = 1e9; for (const [gx, gy] of frames.idle.list) { if (gx < x0) x0 = gx; if (gx > x1) x1 = gx; if (gy < top) top = gy; }
+  return { id: e.id, name: e.name || e.id, bolt: Array.isArray(e.bolt) && e.bolt.length === 3 ? e.bolt : [255, 255, 255], frames, cx: (x0 + x1) / 2, top: Math.min(top, 36), kit: ABIL[e.id] || [BOLT] };
 }
-const HEROES = [loadHero('axe', [255, 110, 50]), loadHero('necrolyte', [150, 230, 70])];
+// roster: sprites/roster.json = [{id,name,bolt:[r,g,b],abilities:[...]}]. Tolerant: bad/missing entries are skipped; falls back to the two built-ins.
+function loadRoster() {
+  let list = null; try { list = JSON.parse(fs.readFileSync(path.join(DIR, 'sprites', 'roster.json'), 'utf8')); } catch (e) { }
+  const out = [], seen = {};
+  for (const e of Array.isArray(list) ? list : []) {
+    if (!e || typeof e.id !== 'string' || !/^[\w-]+$/.test(e.id) || seen[e.id]) continue;
+    try { out.push(loadHero(e)); seen[e.id] = 1; } catch (err) { }
+  }
+  if (out.length < 2) { out.length = 0; for (const e of BUILTIN) out.push(loadHero(e)); }
+  return out;
+}
 
 // ---------- scene buffer ----------
 let W = 100, PH = GY + 2, bg = null, buf = null, stat = null, envCache = [];
@@ -55,14 +68,16 @@ function put(x, y, c, a) {
   if (a === undefined || a >= 1) { buf[i] = c[0]; buf[i + 1] = c[1]; buf[i + 2] = c[2]; }
   else { buf[i] += (c[0] - buf[i]) * a; buf[i + 1] += (c[1] - buf[i + 1]) * a; buf[i + 2] += (c[2] - buf[i + 2]) * a; }
 }
-// draw a hero grid. opts: flip, lying, alpha, white (0..1 flash), dy
-function drawHero(h, x, o = {}) {
-  const fr = h.frames[o.frame || 'idle'], a = o.alpha === undefined ? 1 : o.alpha, dy = o.dy || 0;
+// draw a hero grid centred on cx (idle body centre). o: flip, frame, dy, alpha, mw/mc (colour mix 0..1), desat (0..1)
+const SC = [0, 0, 0];
+function drawHero(h, cx, o) {
+  const fr = h.frames[o.frame] || h.frames.idle, a = o.alpha === undefined ? 1 : o.alpha, dy = o.dy || 0, mw = o.mw || 0, mc = o.mc || WHITE, ds = o.desat || 0, ox = Math.round(cx - h.cx);
   for (const [gx, gy, c] of fr.list) {
-    const px = x + (o.flip ? fr.gw - 1 - gx : gx), py = gy + dy;
-    let col = c;
-    if (o.white) col = [c[0] + (255 - c[0]) * o.white, c[1] + (255 - c[1]) * o.white, c[2] + (255 - c[2]) * o.white];
-    put(Math.round(px), Math.round(py), col, a);
+    let r = c[0], g = c[1], b = c[2];
+    if (ds) { const y = r * 0.3 + g * 0.59 + b * 0.11; r += (y - r) * ds; g += (y - g) * ds; b += (y - b) * ds; }
+    if (mw) { r += (mc[0] - r) * mw; g += (mc[1] - g) * mw; b += (mc[2] - b) * mw; }
+    SC[0] = r; SC[1] = g; SC[2] = b;
+    put(o.flip ? Math.round(cx + h.cx - gx) : ox + gx, gy + dy, SC, a);
   }
 }
 function creep(x, team, swing, hurt) {
@@ -181,9 +196,181 @@ function sparks(x, t, col) {
   for (let k = 0; k < 6; k++) { const a = t * 4 + k * 1.05; put(Math.round(x + 20 + Math.cos(a) * 20), Math.round(24 + Math.sin(a) * 18), col); }
 }
 
+
+// ---------- ability and item effects ----------
+// Drawn in frame() on top of the cached environment, only while active. Two tables: ABIL (per hero id, the kit) and ITEMS.
+// An effect is { id, label, mod(X,t), fx(X,t) }. t is seconds relative to the moment of impact (negative = windup).
+// mod() nudges the two hero records (X.c caster, X.v victim: dx, dy, flip, mw/mc colour mix, desat) before they are drawn;
+// fx() paints pixels after. X = { c, v, dir (caster->victim, -1/+1), dist, hold (true in the kill chain: keep the pull) }.
+// To add a hero's abilities: ABIL.<id> = [ { id, label, mod?, fx } ]; heroes with no entry use the generic BOLT.
+const TAU = Math.PI * 2, WHITE = [255, 255, 255];
+const RED = [255, 70, 50], ORG = [255, 170, 80], STEEL = [226, 232, 246], DRED = [150, 30, 36];
+const GRN = [110, 230, 80], LGRN = [212, 255, 150], DGRN = [40, 120, 60], PUR = [160, 70, 235], PW = [232, 214, 255];
+const TEAL = [90, 220, 210], LTEAL = [176, 255, 246], ICE = [160, 210, 255], ICEW = [236, 248, 255], SHAD = [8, 16, 12];
+const cl01 = v => v < 0 ? 0 : v > 1 ? 1 : v;
+const ph = (t, a, b) => cl01((t - a) / (b - a));
+const rnd = i => { const s = Math.sin(i * 12.9898 + 78.233) * 43758.5453; return s - Math.floor(s); };
+const P = (x, y, c, a) => put(Math.round(x), Math.round(y), c, a);
+function ring(cx, cy, rx, ry, c1, c2, a) {
+  if (a <= 0.02) return;
+  const n = Math.max(16, Math.round(Math.max(rx, ry) * 4));
+  for (let i = 0; i < n; i++) { const an = i * TAU / n; P(cx + Math.cos(an) * rx, cy + Math.sin(an) * ry, i % 3 ? c1 : c2, a); }
+}
+function arc(cx, cy, rx, ry, a0, a1, c1, c2, a, th) {      // trail fading toward a0, bright head at a1
+  const n = Math.max(6, Math.round(Math.abs(a1 - a0) * Math.max(rx, ry) * 1.6));
+  for (let i = 0; i <= n; i++) {
+    const f = i / n, an = a0 + (a1 - a0) * f, x = cx + Math.cos(an) * rx, y = cy + Math.sin(an) * ry, col = f > 0.8 ? c2 : c1, al = a * (0.15 + 0.85 * f);
+    P(x, y, col, al); if (th) { P(x, y + 1, col, al * 0.7); P(x + 1, y, col, al * 0.5); }
+  }
+}
+function glow(cx, cy, r, c, a) {
+  if (a <= 0.02) return; cx = Math.round(cx); cy = Math.round(cy);
+  for (let y = -r; y <= r; y++) for (let x = -r; x <= r; x++) { const d = Math.sqrt(x * x + y * y) / r; if (d < 1) put(cx + x, cy + y, c, a * (1 - d) * (1 - d)); }
+}
+function disc(cx, cy, rx, ry, c, a) {
+  if (a <= 0.01) return; cx = Math.round(cx); cy = Math.round(cy);
+  for (let y = -ry; y <= ry; y++) for (let x = -rx; x <= rx; x++) if (x * x / (rx * rx) + y * y / (ry * ry) <= 1) put(cx + x, cy + y, c, a);
+}
+function line(x0, y0, x1, y1, c, a) {
+  const n = Math.max(1, Math.round(Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0))));
+  for (let i = 0; i <= n; i++) P(x0 + (x1 - x0) * i / n, y0 + (y1 - y0) * i / n, c, a);
+}
+function blade(x0, y0, x1, y1, c1, c2, a) {                  // 3 px wide blade: edge, core, edge
+  const dx = x1 - x0, dy = y1 - y0, l = Math.sqrt(dx * dx + dy * dy) || 1, nx = -dy / l, ny = dx / l;
+  line(x0 + nx, y0 + ny, x1 + nx, y1 + ny, c1, a); line(x0 - nx, y0 - ny, x1 - nx, y1 - ny, c1, a); line(x0, y0, x1, y1, c2, a);
+}
+function wash(cx, half, c, a) {                              // tint a soft-edged vertical band (the "screen flash" around the victim)
+  if (a <= 0.02) return; const x0 = Math.max(0, Math.round(cx - half)), x1 = Math.min(W - 1, Math.round(cx + half));
+  for (let x = x0; x <= x1; x++) { const e = 1 - Math.abs(x - cx) / half, aa = a * Math.min(1, e * 2.5); for (let y = 0; y < GY; y++) put(x, y, c, aa); }
+}
+function motes(cx, cy, spread, rise, t, n, c1, c2, a, seed) {
+  for (let i = 0; i < n; i++) { let f = (t * 0.8 + rnd(i + seed)) % 1; if (f < 0) f += 1; P(cx + (rnd(i * 3 + seed + 1) - 0.5) * spread + Math.sin(f * 7 + i) * 2, cy - f * rise, i % 2 ? c1 : c2, a * (1 - f)); }
+}
+function burst(cx, cy, r, n, c1, c2, a, seed) {
+  for (let i = 0; i < n; i++) { const an = rnd(i + seed) * TAU, rr = r * (0.55 + 0.45 * rnd(i * 7 + seed)); P(cx + Math.cos(an) * rr, cy + Math.sin(an) * rr * 0.8, i % 2 ? c1 : c2, a); }
+}
+function bmp(x, y, rows, pal, a) { for (let j = 0; j < rows.length; j++) for (let i = 0; i < rows[j].length; i++) { const c = pal[rows[j][i]]; if (c) P(x + i, y + j, c, a); } }
+const HUNGER = ['.rrrrr.', 'rrrrrrr', 'rwrrrwr', 'rrwrwrr', '.rrrrr.'], HPAL = { r: RED, w: [255, 235, 220] };
+const HEART = ['.gg.gg.', 'glggggg', 'ggggggg', '.ggggg.', '..ggg..', '...g...'], HRT = { g: GRN, l: LGRN };
+const SWING0 = [-1.107, -2.034];                             // overhead start angle for a chop toward -x / +x
+
+const BOLT = { id: 'bolt', label: 'Bolt',
+  fx(X, t) { if (t > -0.8 && t < 0) { const c = X.c, f = (t + 0.8) / 0.8; bolt(Math.round(c.cx + X.dir * 14 + (X.v.cx - X.dir * 6 - c.cx - X.dir * 14) * f), 24, c.h.bolt, X.dir); } } };
+
+const HTK = [-0.3, 0.05, 0.4, 0.75];
+const ABIL = {
+  axe: [
+    { id: 'berserker', label: "Berserker's Call",
+      mod(X, t) { X.c.mw = 0.5 * ph(t, -1.2, -0.7) * (1 - ph(t, -0.4, 0)); X.c.mc = RED; X.v.dx += -X.dir * 5 * ph(t, -0.35, 0.1) * (X.hold ? 1 : 1 - ph(t, 1.2, 1.7)); },
+      fx(X, t) {
+        const c = X.c, sp = X.dist / 0.7, lim = X.dist * 1.4;
+        for (let j = 0; j < 3; j++) { const r = (t + 0.7 - j * 0.16) * sp; if (r > 2 && r < lim) ring(c.cx, c.my + 2, r, Math.min(r * 0.5, 24), RED, ORG, 0.9 * (1 - r / lim)); }
+        if (t > -0.9 && t < -0.2) glow(c.cx, c.my, 14, RED, 0.35 * Math.sin((t + 0.9) / 0.7 * Math.PI));
+        if (t > -0.05 && t < 0.35) burst(X.v.cx, X.v.my, 8 + t * 70, 12, ORG, STEEL, 1 - t / 0.35, 5);
+      } },
+    { id: 'hunger', label: 'Battle Hunger',
+      mod(X, t) { let w = 0; for (let i = 0; i < 4; i++) { const d = t - HTK[i]; if (d >= 0 && d < 0.2) w = Math.max(w, 0.45 * (1 - d / 0.2)); } X.v.mw = w; X.v.mc = RED; },
+      fx(X, t) {
+        const v = X.v, A = ph(t, -0.9, -0.5) * (1 - ph(t, 1.3, 2.0)), pul = Math.sin(t * 9);
+        ring(v.cx, v.my + 2, 20 + pul * 2, 27 + pul * 2, RED, ORG, 0.55 * A); ring(v.cx, v.my + 2, 24 + pul * 2, 31 + pul * 2, DRED, RED, 0.3 * A);
+        bmp(v.cx - 3, v.top - 9 + Math.round(pul), HUNGER, HPAL, A);
+        for (let i = 0; i < 4; i++) { const d = t - HTK[i]; if (d > 0 && d < 0.5) for (let j = 0; j < 4; j++) P(v.cx + (j - 1.5) * 6, v.top + 12 - d * 34 - (j & 1) * 4, j & 1 ? ORG : RED, 1 - d / 0.5); }
+        if (t > -0.9 && t < -0.3) motes(X.c.cx, X.c.my + 14, 24, 30, t, 6, RED, ORG, 0.8, 11);
+      } },
+    { id: 'helix', label: 'Counter Helix',
+      mod(X, t) { if (t > -0.5 && t < 0.6 && Math.floor((t + 0.5) * 10) % 2) X.c.flip = !X.c.flip; if (t > -0.5 && t < 0.6) X.c.frame = Math.floor((t + 0.5) * 10) % 3 ? 'atk2' : 'atk1'; },
+      fx(X, t) {
+        const c = X.c, A = ph(t, -0.5, -0.3) * (1 - ph(t, 0.35, 0.6));
+        if (A > 0.02) { const head = (t + 0.5) * TAU * 3.2; arc(c.cx, c.my + 4, 27, 15, head - 2.4, head, RED, STEEL, A, true); arc(c.cx, c.my + 4, 22, 12, head + 2.6 - 2.0, head + 2.6, DRED, ORG, A * 0.8, false); }
+        if (t > -0.8 && t < 0) { const f = (t + 0.8) / 0.8, x = c.cx + X.dir * 16 + (X.v.cx - c.cx - X.dir * 22) * f; for (let k = 0; k < 7; k++) { P(x - X.dir * k * 0.6, 22 + Math.abs(k - 3) * 0.7 * (X.dir > 0 ? 1 : 1), k < 2 ? STEEL : RED, 1 - k * 0.1); P(x - X.dir * k * 0.6, 26 - Math.abs(k - 3) * 0.7, k < 2 ? STEEL : RED, 1 - k * 0.1); } }
+        if (t > -0.02 && t < 0.3) burst(X.v.cx, X.v.my, 6 + t * 80, 10, STEEL, ORG, 1 - t / 0.3, 31);
+      } },
+    { id: 'culling', label: 'Culling Blade',
+      mod(X, t) { X.v.mw = Math.max(X.v.mw, 0.35 * ph(t, -0.4, 0)); X.v.mc = WHITE; },
+      fx(X, t) {
+        const v = X.v, D = X.dir, s = -D, A = ph(t, -0.9, -0.6) * (1 - ph(t, 0.1, 0.55));
+        if (A > 0.02) {
+          const f0 = ph(t, -0.3, 0), a0 = D < 0 ? SWING0[0] : SWING0[1], px = v.cx + s * 32, py = 24, L = 38;
+          for (let g = 3; g >= 0; g--) { const ff = Math.max(0, f0 - g * 0.08), an = a0 + D * 2.5 * ff * ff, ca = Math.cos(an), sa = Math.sin(an); blade(px + ca * 12, py + sa * 12, px + ca * L, py + sa * L, g ? DRED : RED, g ? ORG : STEEL, A * (g ? 0.28 / g : 1)); }
+          if (f0 < 1) for (let k = 0; k < 5; k++) P(px + (rnd(k) - 0.5) * 30 * (1 - f0), 4 + rnd(k + 9) * 24, k & 1 ? STEEL : RED, A * 0.6 * (1 - f0));   // glints while raised
+        }
+        if (t > 0 && t < 0.25) wash(v.cx, 40, WHITE, 0.85 * (1 - t / 0.25));
+        if (t > 0 && t < 0.9) { const a = 1 - t / 0.9; line(v.cx + s * 22, v.my - 14, v.cx - s * 22, v.my + 16, RED, a); line(v.cx + s * 22 + 1, v.my - 14, v.cx - s * 22 + 1, v.my + 16, ORG, a * 0.8); burst(v.cx, v.my, 10 + t * 50, 14, STEEL, RED, a, 41); }
+      } },
+  ],
+  necrolyte: [
+    { id: 'pulse', label: 'Death Pulse',
+      mod(X, t) { X.c.mw = 0.45 * ph(t, -1.0, -0.6) * (1 - ph(t, -0.4, 0)); X.c.mc = GRN; const g = 0.35 * (1 - ph(t, 0, 0.4)) * ph(t, -0.05, 0); if (g > X.v.mw) { X.v.mw = g; X.v.mc = GRN; } },
+      fx(X, t) {
+        const c = X.c, sp = X.dist / 0.8, lim = X.dist * 1.4;
+        for (let j = 0; j < 2; j++) { const r = (t + 0.8 - j * 0.2) * sp; if (r > 2 && r < lim) ring(c.cx, c.my + 2, r, Math.min(r * 0.5, 26), GRN, LGRN, 0.9 * (1 - r / lim)); }
+        if (t > -0.9 && t < 0.7) { motes(c.cx, c.my + 16, 36, 40, t, 10, GRN, LGRN, 0.9, 7); motes(X.v.cx, X.v.my + 16, 30, 40, t, 6, DGRN, GRN, 0.9 * ph(t, -0.1, 0.1), 23); }
+        if (t > -0.9 && t < -0.2) glow(c.cx, c.my, 12, GRN, 0.35);
+      } },
+    { id: 'shroud', label: 'Ghost Shroud',
+      fx(X, t) {
+        const c = X.c, A = ph(t, -0.9, -0.5) * (1 - ph(t, 0.9, 1.4)), rx = 26 + 1.5 * Math.sin(t * 9), ry = 30;
+        if (t > -0.8 && t < 0) bolt(Math.round(c.cx + X.dir * 18 + (X.v.cx - c.cx - X.dir * 24) * (t + 0.8) / 0.8), 24, c.h.bolt, X.dir);
+        if (A < 0.02) return;
+        disc(c.cx, c.my + 2, rx, ry, TEAL, 0.16 * A); ring(c.cx, c.my + 2, rx, ry, LTEAL, WHITE, 0.75 * A); ring(c.cx, c.my + 2, rx - 2, ry - 2, TEAL, LTEAL, 0.3 * A);
+        arc(c.cx - 4, c.my - 6, rx - 6, ry - 8, 3.5, 4.4, WHITE, WHITE, 0.8 * A, false);
+        motes(c.cx, c.my + 26, 36, 50, t, 7, LTEAL, WHITE, 0.8 * A, 17);
+      } },
+    { id: 'heartstopper', label: 'Heartstopper Aura',
+      mod(X, t) { X.v.desat = 0.75 * ph(t, -0.9, 0.1) * (X.hold ? 1 : 1 - ph(t, 1.3, 1.9)); },
+      fx(X, t) {
+        const v = X.v, A = ph(t, -0.9, -0.6) * (1 - ph(t, 1.3, 2.2)), p = Math.sin(t * 7), q = Math.sin(t * 7 + 2.2);
+        ring(v.cx, v.my + 2, 24 + p * 4, 30 + p * 4, GRN, LGRN, 0.75 * A); ring(v.cx, v.my + 2, 17 + q * 3, 22 + q * 3, DGRN, GRN, 0.45 * A);
+        motes(v.cx, GY - 2, 40, 46, t, 9, GRN, LGRN, 0.9 * A, 3);
+        if (A > 0.02) bmp(v.cx - 3, v.top - 9 + (p > 0.4 ? -1 : 0), HEART, HRT, A);
+        if (t > -0.9 && t < -0.3) { const c = X.c; glow(c.cx, c.my + 4, 10, GRN, 0.25); }
+      } },
+    { id: 'scythe', label: "Reaper's Scythe",
+      mod(X, t) { X.c.mw = 0.5 * ph(t, -1.0, -0.6) * (1 - ph(t, -0.3, 0)); X.c.mc = PUR; if (t > 0) { X.v.mw = Math.max(X.v.mw, 0.6 * (1 - ph(t, 0, 0.3))); X.v.mc = PW; } },
+      fx(X, t) {
+        const v = X.v, D = X.dir, s = -D;
+        if (t > -0.9 && t < -0.3) { const g = ph(t, -0.9, -0.3); for (let i = 0; i < 14; i++) { const an = rnd(i) * TAU, r = 34 * (1 - g) + 3; P(v.cx + Math.cos(an) * r, v.my - 4 + Math.sin(an) * r * 0.8, i & 1 ? GRN : PUR, g); } }
+        const A = ph(t, -0.5, -0.3) * (1 - ph(t, 0.1, 0.6));
+        if (A > 0.02) {
+          const f = ph(t, -0.3, 0.02), an = (D < 0 ? SWING0[0] : SWING0[1]) + D * 3.7 * f * f, tail = an - D * (0.5 + 1.7 * f), cx = v.cx, cy = v.my - 2;
+          arc(cx, cy, 31, 27, tail, an, GRN, LGRN, A, true); arc(cx, cy, 28, 24, tail, an, DGRN, GRN, A * 0.8, false); arc(cx, cy, 34, 30, tail + D * 0.5, an, PUR, PW, A * 0.7, false);
+          const ca = Math.cos(an), sa = Math.sin(an);
+          line(cx + ca * 6, cy + sa * 6, cx + ca * 27, cy + sa * 23, [96, 64, 118], A * 0.7); blade(cx + ca * 26, cy + sa * 22, cx + ca * 38, cy + sa * 34, PUR, PW, A);
+        }
+        if (t > 0 && t < 0.22) wash(v.cx, 40, PW, 0.75 * (1 - t / 0.22));
+        if (t > 0 && t < 1.0) { const a = 1 - t / 1.0; line(v.cx + s * 24, v.my - 18, v.cx - s * 24, v.my + 18, PW, a); line(v.cx + s * 24 + 1, v.my - 18, v.cx - s * 24 + 1, v.my + 18, GRN, a * 0.8); motes(v.cx, v.my + 14, 30, 36, t, 8, GRN, PW, a, 29); }
+      } },
+  ],
+};
+function blinkFx(cx, cy, s) {                                 // Blink Dagger flash at one end of the jump, s 0..1
+  if (s <= 0 || s >= 1) return; const a = 1 - s;
+  glow(cx, cy, 22, ICEW, 0.9 * a); ring(cx, cy, 4 + 26 * s, 3 + 20 * s, ICE, ICEW, a);
+  for (let i = 0; i < 8; i++) { const an = i * TAU / 8 + 0.4, r = 6 + 26 * s; P(cx + Math.cos(an) * r, cy + Math.sin(an) * r * 0.8, i & 1 ? ICEW : ICE, a); }
+}
+const ITEMS = {
+  blink: { id: 'blink', label: 'Blink Dagger' },               // used as the walker's entrance (see frame())
+  eul: { id: 'eul', label: "Eul's Scepter",                     // te = seconds since cast: lift 0.4-0.8, hold, drop 1.2-1.5
+    mod(X, te) {
+      const v = X.v, lift = ph(te, 0.4, 0.8) * (1 - ph(te, 1.2, 1.5));
+      v.dy -= Math.round(10 * lift); if (te > 0.4 && te < 1.5 && Math.floor((te - 0.4) * 8) % 2) v.flip = !v.flip;
+      v.mw = Math.max(v.mw, 0.28 * ph(te, 0.2, 0.5) * (1 - ph(te, 1.4, 1.8))); v.mc = ICE;
+    },
+    fx(X, te) {
+      const v = X.v, A = ph(te, 0.25, 0.6) * (1 - ph(te, 1.5, 1.9)), lift = ph(te, 0.4, 0.8) * (1 - ph(te, 1.2, 1.5));
+      if (A < 0.02) return;
+      disc(v.cx, GY - 1, Math.round(14 - 5 * lift), 2, SHAD, 0.4 * A);
+      const yT = Math.max(3, v.top - 4), N = 34;
+      for (let i = 0; i < N; i++) {
+        const s = i / N, an = i * 0.9 + te * 16, dep = Math.sin(an), rad = 5 + 15 * s + dep * 2;
+        P(v.cx + Math.cos(an) * rad, GY - 2 - s * (GY - 2 - yT), dep > 0 ? ICEW : ICE, A * (0.45 + 0.35 * dep));
+      }
+      for (let j = 0; j < 3; j++) { const s = 0.2 + j * 0.3; ring(v.cx, GY - 2 - s * (GY - 2 - yT), 5 + 15 * s, 3, ICE, ICEW, 0.35 * A); }
+    } },
+};
+const HEROES = loadRoster();
+
 // ---------- simulation ----------
-let state = 'idle', tc = 0, ti = 0, last = Date.now(), stateAt = 0, lastRead = 0;
-const CYCLE = 16;
+let state = 'idle', tc = (+process.env.DOTA_CYC || 0) * 16, ti = 0, last = Date.now(), stateAt = 0, lastRead = 0;
 function readState() {
   try { const s = fs.readFileSync(STATE_FILE, 'utf8').trim().split(/\s+/); if (s[0]) { state = s[0]; stateAt = +s[1] || 0; } } catch (e) { if (!SIM) state = 'idle'; }
   if (process.env.DOTA_STATE) state = process.env.DOTA_STATE;
@@ -200,6 +387,21 @@ function drawEnv(E) {
   if (sD.mode === 'hit') { creep(xD - 20, 0, sw, false); creep(xD - 31, 0, !sw, false); } else { creep(xD - 20, 0, false, false); creep(xD - 31, 0, false, false); }
   if (sR.mode === 'hit') { creep(xR + 30, 1, sw, false); creep(xR + 41, 1, !sw, false); } else { creep(xR + 30, 1, false, false); creep(xR + 41, 1, false, false); }
 }
+// Cycle is still 16 s. Timeline (u = seconds into the cycle): walker walks in until ARR (3.6) or, on Blink cycles, walks 1 s,
+// blinks out at 1.2 and in at 1.6; on Eul cycles the killer lifts the walker 3.8-5.6; killer winds up from IMP-1.5, the
+// finishing ability lands at IMP (7.1), walker falls and fades by IMP+3.3, killer walks off from IMP+1 and is gone at 16.
+const CYCLE = 16, IMP = 7.1, ARR = 3.6, BL0 = 1.0, EUL0 = 3.8;
+const rW = {}, rK = {}, X = { c: null, v: null, dir: -1, dist: 72, hold: true };
+function rec(r, h, cx, flip, frame, dy) {
+  r.h = h; r.cx = cx; r.flip = flip; r.frame = frame; r.dy = dy; r.dx = 0; r.mw = 0; r.mc = WHITE; r.desat = 0; r.alpha = 1; r.vis = true; r.top = h.top; r.my = (h.top + GY) >> 1;
+  return r;
+}
+let planK = -1; const plan = { ab: BOLT, blink: false, eul: false, text: '' };
+function planFor(k) {
+  if (k === planK) return; planK = k; const N = HEROES.length, kil = HEROES[(k + 1) % N];
+  plan.ab = kil.kit[Math.floor(k / N) % kil.kit.length]; const m = process.env.DOTA_ITEM ? { none: 0, blink: 1, eul: 2 }[process.env.DOTA_ITEM] : Math.floor(rnd(k + 0.5) * 3); plan.blink = m === 1; plan.eul = m === 2;   // DOTA_ITEM forces one (testing)
+  plan.text = '[' + (plan.blink ? ITEMS.blink.label + ' + ' : '') + (plan.eul ? ITEMS.eul.label + ' + ' : '') + plan.ab.label + ']';
+}
 function frame(now) {
   const dt = Math.min(0.2, (now - last) / 1000); last = now;
   if (now - lastRead > 300) { readState(); lastRead = now; }
@@ -214,32 +416,53 @@ function frame(now) {
   buf.set(env);
 
   if (moving || state === 'permission') {
-    const k = Math.floor(tc / CYCLE), u = tc % CYCLE, walker = HEROES[k % 2], killer = HEROES[(k + 1) % 2];
-    const stopX = Math.max(4, Math.floor(W * 0.22)), killerX = Math.min(W - HW - 2, stopX + HW + 28);
-    const bolt0 = killerX + 2, bolt1 = stopX + 38;
-    const walk = Math.floor(T * 6) % 2 ? 'walkA' : 'walkB';
-    // killer: stands, winds up (4.6-5.3), strikes (5.3-6.2), then walks off to the right
-    if (u < 7) drawHero(killer, killerX, { flip: true, alpha: lerp(0, 1, u / 1), frame: u < 4.6 ? 'idle' : u < 5.3 ? 'atk1' : u < 6.2 ? 'atk2' : 'idle' });
-    else drawHero(killer, Math.round(killerX + (W + HW - killerX) * ((u - 7) / 9)), { frame: walk, dy: Math.floor(T * 6) % 2 });
-    // walker: walks in, takes the hit, buckles, lies down, fades
-    if (u < 5) drawHero(walker, Math.round(lerp(-HW, stopX, u / 5)), { frame: walk, dy: Math.floor(T * 6) % 2 });
-    else if (u < 6.1) drawHero(walker, stopX, { white: (u > 5.9) ? 0.7 : 0 });
-    else if (u < 6.7) drawHero(walker, stopX, { frame: 'die1' });
-    else if (u < 9) drawHero(walker, stopX, { frame: 'die2', alpha: u < 8 ? 1 : lerp(1, 0, u - 8) });
-    // bolt
-    if (u > 5.3 && u < 6.1) bolt(Math.round(lerp(bolt0, bolt1, (u - 5.3) / 0.8)), 24, killer.bolt, -1);
-    if (state === 'tool') sparks(u < 6 ? Math.round(lerp(-HW, stopX, u / 5)) : killerX, T, [255, 230, 120]);
-    if (state === 'permission' && Math.floor(T * 2) % 2 === 0) bubble(u < 5 ? Math.round(lerp(-HW, stopX, u / 5)) + 16 : stopX + 16, 0);
-    label = `${state === 'tool' ? 'casting' : state === 'permission' ? 'needs you' : 'working'}  ${walker.name} -> ${killer.name}`;
+    const k = Math.floor(tc / CYCLE), u = tc % CYCLE, N = HEROES.length, wH = HEROES[k % N], kH = HEROES[(k + 1) % N]; planFor(k);
+    const stopC = Math.max(4, Math.floor(W * 0.22)) + 25, killC = Math.min(W - 27, stopC + HW + 28);
+    const wk = Math.floor(T * 6) % 2 ? 'walkA' : 'walkB', bob = Math.floor(T * 6) % 2, t = u - IMP, ab = plan.ab;
+    const w = rec(rW, wH, stopC, false, 'idle', 0), kr = rec(rK, kH, killC, true, 'idle', 0);
+    const wc = uu => lerp(-26, stopC, uu / ARR), ox = wc(BL0);
+    // walker: walks in (or blinks in), takes the hit, falls, fades
+    if (plan.blink) {
+      if (u < BL0) { w.cx = wc(u); w.frame = wk; w.dy = bob; }
+      else if (u < 1.2) { w.cx = ox; w.mw = 0.8 * (u - BL0) / 0.2; w.mc = ICEW; }
+      else if (u < 1.6) w.vis = false;
+      else { w.mw = 0.8 * (1 - ph(u, 1.6, 2.0)); w.mc = ICEW; }
+    } else if (u < ARR) { w.cx = wc(u); w.frame = wk; w.dy = bob; }
+    if (u >= IMP) {
+      const d = u - IMP;
+      if (d < 0.15) w.mw = 0.7; else if (d < 0.75) w.frame = 'die1';
+      else if (d < 3.3) { w.frame = 'die2'; w.alpha = d < 2.3 ? 1 : 1 - (d - 2.3); } else w.vis = false;
+    }
+    // killer: fades in, (Eul's cast), winds up, strikes, then walks off to the right
+    if (u < IMP + 1) {
+      kr.alpha = cl01(u);
+      kr.frame = u < IMP - 1.5 ? 'idle' : u < IMP - 0.8 ? 'atk1' : u < IMP + 0.1 ? 'atk2' : 'idle';
+      if (plan.eul && u >= EUL0 && u < EUL0 + 0.7) kr.frame = u < EUL0 + 0.3 ? 'atk1' : 'atk2';
+    } else { kr.flip = false; kr.cx = lerp(killC, W + HW, (u - IMP - 1) / (CYCLE - IMP - 1)); kr.frame = wk; kr.dy = bob; }
+    X.c = kr; X.v = w; X.dir = -1; X.dist = killC - stopC; X.hold = true;
+    const te = u - EUL0, eulOn = plan.eul && te > 0 && te < 2.2, abOn = t > -1.6 && t < 3.4;
+    if (eulOn) ITEMS.eul.mod(X, te);
+    if (abOn && ab.mod) ab.mod(X, t);
+    drawHero(kr.h, Math.round(kr.cx + kr.dx), kr); drawHero(w.h, Math.round(w.cx + w.dx), w);
+    if (plan.blink && u > 1.2 && u < 1.7) { blinkFx(ox, w.my, (u - 1.2) / 0.5); blinkFx(stopC, w.my, (u - 1.6) / 0.5); }
+    if (eulOn) ITEMS.eul.fx(X, te);
+    if (abOn && ab.fx) ab.fx(X, t);
+    if (state === 'tool') sparks(Math.round((u < IMP ? w.cx : kr.cx) - 20), T, [255, 230, 120]);
+    if (state === 'permission' && Math.floor(T * 2) % 2 === 0) bubble(Math.round(w.cx) - 4, 0);
+    label = `${state === 'tool' ? 'casting' : state === 'permission' ? 'needs you' : 'working'}  ${wH.name.toLowerCase()} -> ${kH.name.toLowerCase()}  ${plan.text}`;
   } else {
-    // idle skirmish: both heroes stand and trade harmless bolts
-    const xa = Math.max(4, Math.floor(W * 0.24)), xb = Math.min(W - HW - 2, xa + HW + 26);
-    const n = Math.floor(ti / 3), p = (ti % 3), who = n % 2;
-    const cast0 = who === 0 && p > 0.3 && p < 1.3, cast1 = who === 1 && p > 0.3 && p < 1.3;
-    drawHero(HEROES[0], xa, { frame: cast0 ? (p < 0.7 ? 'atk1' : 'atk2') : 'idle', dy: Math.floor(T * 1.5) % 2, white: (who === 1 && p > 1.2 && p < 1.5) ? 0.5 : 0 });
-    drawHero(HEROES[1], xb, { flip: true, frame: cast1 ? (p < 0.7 ? 'atk1' : 'atk2') : 'idle', dy: Math.floor(T * 1.5 + 1) % 2, white: (who === 0 && p > 1.2 && p < 1.5) ? 0.5 : 0 });
-    if (p > 0.6 && p < 1.3) { const f = (p - 0.6) / 0.7; if (who === 0) bolt(Math.round(lerp(xa + 40, xb + 4, f)), 24, HEROES[0].bolt, 1); else bolt(Math.round(lerp(xb + 2, xa + 40, f)), 24, HEROES[1].bolt, -1); }
-    label = 'idle  skirmish';
+    // idle skirmish: roster[0] and roster[1] stand and cast their abilities at each other (harmless)
+    const xa = Math.max(4, Math.floor(W * 0.24)) + 25, xb = Math.min(W - 27, xa + HW + 26);
+    const n = Math.floor(ti / 3), p = ti % 3, who = n % 2, t = p - 1.0;
+    const A = rec(rW, HEROES[0], xa, false, 'idle', Math.floor(T * 1.5) % 2), B = rec(rK, HEROES[1], xb, true, 'idle', Math.floor(T * 1.5 + 1) % 2);
+    const c = who ? B : A, v = who ? A : B, ab = c.h.kit[Math.floor(n / 2) % c.h.kit.length];
+    c.frame = p > 0.2 && p < 0.5 ? 'atk1' : p >= 0.5 && p < 1.1 ? 'atk2' : 'idle';
+    if (t >= 0 && t < 0.2) v.mw = 0.5;
+    X.c = c; X.v = v; X.dir = v.cx < c.cx ? -1 : 1; X.dist = Math.abs(v.cx - c.cx); X.hold = false;
+    if (ab.mod) ab.mod(X, t);
+    drawHero(A.h, Math.round(A.cx + A.dx), A); drawHero(B.h, Math.round(B.cx + B.dx), B);
+    if (ab.fx) ab.fx(X, t);
+    label = 'idle  skirmish  [' + ab.label + ']';
   }
 }
 
@@ -279,10 +502,13 @@ let tooSmall = false;
 if (!SIM) process.stdout.write('\x1b[?1049h\x1b[?25l\x1b[?7l\x1b[2J');
 relayout();
 process.stdout.on('resize', relayout);
+// DOTA_DUMP=<file.html> writes the final frame (and, with DOTA_SHOTS="6.5,7,7.3", one frame per listed second) as HTML canvases
+const shots = [], shotAt = (process.env.DOTA_SHOTS || '').split(',').filter(Boolean).map(Number);
+function snap() { const d = []; for (let y = 0; y < PH; y++) { const r = []; for (let x = 0; x < W; x++) { const i = (y * W + x) * 3; r.push([buf[i] | 0, buf[i + 1] | 0, buf[i + 2] | 0]); } d.push(r); } return d; }
 function dump() {
   if (!process.env.DOTA_DUMP) return;
-  const P = 8, d = []; for (let y = 0; y < PH; y++) { const r = []; for (let x = 0; x < W; x++) { const i = (y * W + x) * 3; r.push([buf[i] | 0, buf[i + 1] | 0, buf[i + 2] | 0]); } d.push(r); }
-  fs.writeFileSync(process.env.DOTA_DUMP, '<!DOCTYPE html><body style="background:#111;margin:10px"><canvas id=c width=' + W + ' height=' + PH + ' style="width:' + W * P + 'px;height:' + PH * P + 'px;image-rendering:pixelated"></canvas><script>const d=' + JSON.stringify(d) + ';const c=document.getElementById("c").getContext("2d");d.forEach((r,y)=>r.forEach((p,x)=>{c.fillStyle="rgb("+p+")";c.fillRect(x,y,1,1)}))</script>');
+  const P = 8, all = shots.length ? shots : [snap()];
+  fs.writeFileSync(process.env.DOTA_DUMP, '<!DOCTYPE html><body style="background:#111;margin:10px">' + all.map((d, i) => '<canvas id=c' + i + ' width=' + W + ' height=' + PH + ' style="display:block;margin-bottom:6px;width:' + W * P + 'px;height:' + PH * P + 'px;image-rendering:pixelated"></canvas><script>{const d=' + JSON.stringify(d) + ';const c=document.getElementById("c' + i + '").getContext("2d");d.forEach((r,y)=>r.forEach((p,x)=>{c.fillStyle="rgb("+p+")";c.fillRect(x,y,1,1)}))}</script>').join(''));
 }
 const cleanup = () => { dump(); if (!SIM) process.stdout.write('\x1b[?7h\x1b[?25h\x1b[?1049l'); process.exit(0); };
 process.on('SIGINT', cleanup); process.on('SIGTERM', cleanup);
@@ -292,7 +518,7 @@ const fpsFor = st => FIXED || (st === 'working' || st === 'tool' ? 30 : st === '
 function tick() {
   const start = Date.now();
   if (maxSecs && start - t0 > maxSecs * 1000) return cleanup();
-  if (!tooSmall) { frame(start); draw(); }
+  if (!tooSmall) { frame(start); draw(); if (shotAt.length && (start - t0) / 1000 >= shotAt[shots.length]) shots.push(snap()); }
   setTimeout(tick, Math.max(1, Math.round(1000 / fpsFor(state)) - (Date.now() - start)));
 }
 tick();
