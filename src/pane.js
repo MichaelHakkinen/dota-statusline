@@ -249,6 +249,7 @@ function motes(cx, cy, spread, rise, t, n, c1, c2, a, seed) {
 function burst(cx, cy, r, n, c1, c2, a, seed) {
   for (let i = 0; i < n; i++) { const an = rnd(i + seed) * TAU, rr = r * (0.55 + 0.45 * rnd(i * 7 + seed)); P(cx + Math.cos(an) * rr, cy + Math.sin(an) * rr * 0.8, i % 2 ? c1 : c2, a); }
 }
+function bmp2(x, y, rows, pal, a) { for (let j = 0; j < rows.length; j++) for (let i = 0; i < rows[j].length; i++) { const c = pal[rows[j][i]]; if (c) { P(x + i * 2, y + j * 2, c, a); P(x + i * 2 + 1, y + j * 2, c, a); P(x + i * 2, y + j * 2 + 1, c, a); P(x + i * 2 + 1, y + j * 2 + 1, c, a); } } }
 function bmp(x, y, rows, pal, a) { for (let j = 0; j < rows.length; j++) for (let i = 0; i < rows[j].length; i++) { const c = pal[rows[j][i]]; if (c) P(x + i, y + j, c, a); } }
 const HUNGER = ['.rrrrr.', 'rrrrrrr', 'rwrrrwr', 'rrwrwrr', '.rrrrr.'], HPAL = { r: RED, w: [255, 235, 220] };
 const HEART = ['.gg.gg.', 'glggggg', 'ggggggg', '.ggggg.', '..ggg..', '...g...'], HRT = { g: GRN, l: LGRN };
@@ -466,8 +467,8 @@ ABIL.juggernaut = [
   { id: 'ward', label: 'Healing Ward',
     mod(X, t) { X.c.mw = 0.2 * ph(t, -0.9, -0.6) * (1 - ph(t, -0.4, 0)); X.c.mc = GRN; },
     fx(X, t) {
-      const c = X.c, A = ph(t, -0.9, -0.6) * (1 - ph(t, 1.0, 1.5)), wx = c.cx - X.dir * 22, rise = 1 - ph(t, -0.9, -0.5);
-      if (A > 0.02) { glow(wx, GY - 16, 14, GRN, 0.3 * A); bmp(Math.round(wx) - 3, GY - 8 + Math.round(rise * 8), WARD, WPAL, A); ring(wx, GY - 3, 14 + Math.sin(t * 7) * 2, 4, GRN, LGRN, 0.6 * A); motes(wx, GY - 12, 16, 30, t, 6, LGRN, GRN, 0.9 * A, 171); P(c.cx, c.my - 20 - ((t + 0.9) * 14) % 12, LGRN, A); }
+      const c = X.c, A = ph(t, -0.9, -0.6) * (1 - ph(t, 1.0, 1.5)), wx = c.cx + X.dir * 40, rise = 1 - ph(t, -0.9, -0.5);
+      if (A > 0.02) { glow(wx, GY - 18, 20, GRN, 0.4 * A); bmp2(Math.round(wx) - 6, GY - 16 + Math.round(rise * 14), WARD, WPAL, A); ring(wx, GY - 3, 14 + Math.sin(t * 7) * 2, 4, GRN, LGRN, 0.6 * A); motes(wx, GY - 12, 16, 30, t, 6, LGRN, GRN, 0.9 * A, 171); P(c.cx, c.my - 20 - ((t + 0.9) * 14) % 12, LGRN, A); }
       flyBolt(X, t, GOLD);
     } },
   { id: 'dance', label: 'Blade Dance',
@@ -543,7 +544,7 @@ ABIL.sniper = [
       const c = X.c, v = X.v, D = X.dir;
       if (t > -0.12 && t < 0.02) muzzle(c, D, 1);
       if (t > -0.12 && t < 0) { const x0 = c.cx + D * 34, x1 = v.cx + v.dx, f = ph(t, -0.12, 0), x = x0 + (x1 - x0) * f; for (let k = 0; k < 14; k++) P(x - D * k * 2, 28 + (v.top + 6 - 28) * (f - k * 0.02 > 0 ? f - k * 0.02 : 0), k < 2 ? WHITE : FIRE2, 1 - k * 0.07); }
-      if (t > 0 && t < 0.4) { burst(v.cx + v.dx, v.top + 6, 4 + t * 60, 12, RED, WHITE, 1 - t / 0.4, 241); ring(v.cx + v.dx, v.top + 6, 3 + t * 40, 3 + t * 30, WHITE, FIRE2, 1 - t / 0.4); }
+      if (t > 0 && t < 0.5) { glow(v.cx + v.dx, v.top + 6, 12 + t * 30, RED, 0.8 * (1 - t / 0.5)); burst(v.cx + v.dx, v.top + 6, 4 + t * 60, 18, RED, WHITE, 1 - t / 0.5, 241); ring(v.cx + v.dx, v.top + 6, 3 + t * 40, 3 + t * 30, WHITE, FIRE2, 1 - t / 0.5); }
     } },
   { id: 'aim', label: 'Take Aim',
     mod(X, t) { X.c.mw = 0.2 * ph(t, -0.9, -0.6) * (1 - ph(t, -0.3, 0)); X.c.mc = LASER; fadeV(X, WHITE, 0.4 * ph(t, 0, 0.03) * (1 - ph(t, 0.03, 0.25))); },
