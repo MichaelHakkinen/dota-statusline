@@ -22,16 +22,16 @@ function poses(o = {}) {
 // ---- generic humanoid: legs, arms and layering are shared, the hero supplies materials and the four draw hooks ----
 function humanoid(P, alloc, S) {
   const c = new Canvas(), m = S.mats(c), cx = 19, b = P.bob || 0, ln = P.lean || 0, hy = P.hipY || 30;
-  const X = { c, m, cx, b, ln, hy, P, sB: [cx - S.sh + ln, 15 + b], sF: [cx + S.sh - 1 + ln, 16 + b], hipF: [cx + 3, hy], hipB: [cx - 3, hy], gx: P.handF[0], gy: P.handF[1], A: P.wAng || 0 };
-  X.hc = [cx + 4 + ln, 7.5 + b + (S.headDy || 0)];
+  const X = { c, m, cx, b, ln, hy, P, sB: [cx - S.sh + ln, 15 + b + (S.drop || 0)], sF: [cx + S.sh - 1 + ln, 16 + b + (S.drop || 0)], hipF: [cx + 3, hy], hipB: [cx - 3, hy], gx: P.handF[0], gy: P.handF[1], A: P.wAng || 0 };
+  X.hc = [cx + 4 + ln, 7.5 + b + (S.headDy || 0) + (S.drop || 0)];
   const leg = (hip, foot) => {
-    const kn = ik(hip[0], hip[1], foot[0], foot[1], 10.5, 10.5, -1);
+    const kn = ik(hip[0], hip[1], foot[0], foot[1], S.legL || 10.5, S.legL || 10.5, -1);
     c.cap(hip[0], hip[1], kn[0], kn[1], S.legR, S.legR - 0.7, m.leg); c.cap(kn[0], kn[1], foot[0], foot[1], S.legR - 0.9, S.legR - 1.5, m.leg);
     if (S.greave) { const t = a => [lerp(kn[0], foot[0], a), lerp(kn[1], foot[1], a)], g0 = t(0.45), g1 = t(0.92); c.cap(g0[0], g0[1], g1[0], g1[1], S.legR - 1.4, S.legR - 1.6, m[S.greave], { bias: -0.3 }); }
     c.ell(foot[0] + 1.8, foot[1] + 1.8, S.footR || 5.2, 3.1, m.boot);
   };
   const arm = (s, hand, dir) => {
-    const el = ik(s[0], s[1], hand[0], hand[1], 9.5, 9.5, dir);
+    const el = ik(s[0], s[1], hand[0], hand[1], S.armL || 9.5, S.armL || 9.5, dir);
     c.cap(s[0], s[1], el[0], el[1], S.armR, S.armR - 0.5, m.sleeve || m.skin); c.cap(el[0], el[1], hand[0], hand[1], S.armR - 0.7, S.armR - 1.3, m.sleeve || m.skin);
     if (S.bracer) { const a = [lerp(el[0], hand[0], 0.55), lerp(el[1], hand[1], 0.55)]; c.cap(a[0], a[1], hand[0], hand[1], S.armR - 1, S.armR - 1.3, m[S.bracer], { bias: -0.3 }); }
     c.ell(hand[0], hand[1], S.handR || 2.8, S.handR || 2.8, m.skin);
@@ -234,6 +234,90 @@ const JUG = {
 };
 const JUG_POSES = poses({ gripX: 33, wIdle: 0.06, hitA: 1.45 });
 
+
+// ================================================ LINA ================================================
+const LINA = {
+  sh: 7, armR: 3.1, legR: 3.6, footR: 4.4, handR: 2.4, bracer: 'gold',
+  mats: c => ({
+    skin: c.mat('skin', [246, 214, 190]), sleeve: c.mat('sleeve', [246, 214, 190]), leg: c.mat('leg', [128, 28, 34]), boot: c.mat('boot', [70, 26, 30]), red: c.mat('red', [200, 40, 40]),
+    redD: c.mat('redD', [120, 22, 28]), gold: c.mat('gold', [236, 188, 76]), hair: c.mat('hair', [240, 112, 36]), hairL: c.mat('hairL', [255, 186, 80]), flame: c.mat('flame', [255, 150, 40], { flat: true }),
+    core: c.mat('core', [255, 236, 150], { flat: true }), white: c.mat('white', [255, 250, 240], { flat: true }), eye: c.mat('eye', [70, 120, 200], { flat: true }), lip: c.mat('lip', [196, 70, 80], { flat: true }),
+    dark: c.mat('dark', [30, 14, 16], { flat: true }),
+  }),
+  weapon(X) {   // a ball of fire in the front hand
+    const { c, m, gx, gy, A } = X, o = xf([[0, -7]], gx, gy, A)[0];
+    c.ell(o[0], o[1], 5.2, 5.6, m.flame, { edge: false, dither: false });
+    c.poly(xf([[-4, -7], [-2, -15], [0, -10], [2, -17], [4, -9], [5, -7]], gx, gy, A), m.flame, { tone: 0, edge: false });
+    c.ell(o[0], o[1] + 0.5, 3, 3.3, m.core, { edge: false, dither: false });
+  },
+  back(X) {   // long flowing hair behind the shoulders
+    const { c, m, cx, b, ln } = X;
+    c.poly([[cx - 2 + ln, 8 + b], [cx - 12 + ln, 12 + b], [cx - 18 + ln, 24 + b], [cx - 15 + ln, 36 + b], [cx - 9 + ln, 31 + b], [cx - 8 + ln, 38 + b], [cx - 3 + ln, 28 + b]], m.hair, { tone: 2, g: [-1, -0.2], gk: 1.8 });
+    c.poly([[cx - 6 + ln, 14 + b], [cx - 13 + ln, 22 + b], [cx - 12 + ln, 30 + b], [cx - 7 + ln, 22 + b]], m.hairL, { tone: 2.8, edge: false });
+  },
+  backSkirt(X) { const { c, m, cx, hy } = X; c.poly([[cx - 6, hy], [cx + 3, hy], [cx + 2, hy + 9], [cx - 5, hy + 10], [cx - 9, hy + 6]], m.redD, { tone: 1.6, edge: false }); },
+  body(X) {
+    const { c, m, cx, b, ln, hy } = X;
+    c.ell(cx + ln * 0.5, 27 + b * 0.5, 6.4, 5.8, m.red);
+    c.ell(cx + ln, 20 + b, 7.8, 8.2, m.red);
+    c.ell(cx + 1.5 + ln, 13.5 + b, 5, 3.6, m.redD);                                                  // high collar
+    c.poly([[cx - 5 + ln, 17 + b], [cx + 6 + ln, 17 + b], [cx + 4 + ln, 19.5 + b], [cx - 3 + ln, 19.5 + b]], m.gold, { tone: 2.4, edge: false });
+    c.poly([[cx - 7, hy], [cx + 8, hy], [cx + 8, hy + 2.6], [cx - 7, hy + 2.6]], m.gold, { tone: 2.2 });
+    c.poly([[cx - 7, hy + 2.6], [cx + 9, hy + 2.6], [cx + 12, hy + 10], [cx + 3, hy + 12], [cx - 4, hy + 10.5], [cx - 9, hy + 9]], m.red, { tone: 2, g: [-0.6, -0.8] });   // short skirt
+    c.poly([[cx - 9, hy + 8], [cx + 12, hy + 8.4], [cx + 12, hy + 10], [cx + 3, hy + 12], [cx - 4, hy + 10.5], [cx - 9, hy + 9.6]], m.gold, { tone: 2.2, edge: false });
+  },
+  head(X) {
+    const { c, m, hc } = X, hx = hc[0], hy2 = hc[1];
+    c.ell(hx - 3, hy2 + 1, 8.2, 9.2, m.hair);                                                         // hair behind the face
+    c.ell(hx + 1, hy2, 5.8, 6.6, m.skin);                                                              // face
+    c.poly([[hx - 5, hy2 - 3], [hx + 0, hy2 - 8.5], [hx + 6, hy2 - 6], [hx + 8, hy2 - 1], [hx + 4.5, hy2 - 3], [hx + 0, hy2 - 3.5]], m.hair, { tone: 2.6, edge: false });   // swept fringe
+    c.poly([[hx - 4, hy2 - 7], [hx - 1, hy2 - 12], [hx + 3, hy2 - 8]], m.hairL, { tone: 3, edge: false });
+    c.px(hx + 3, hy2 - 0.8, m.eye); c.px(hx + 5, hy2 - 0.8, m.eye); c.px(hx + 4, hy2 + 3.6, m.lip); c.px(hx + 5, hy2 + 3.6, m.lip);
+    c.px(hx + 6.5, hy2 + 1.5, m.skin, 1);
+  },
+};
+const LINA_POSES = poses({ gripX: 32, wIdle: 0.05, windA: -0.6, hitA: 1.2 });
+
+// ================================================ SNIPER ================================================
+const SNIPER = {
+  sh: 9, armR: 3.6, legR: 4.1, footR: 5, handR: 2.7, drop: 7, legL: 4.8, armL: 6.4,
+  mats: c => ({
+    skin: c.mat('skin', [210, 144, 150]), sleeve: c.mat('sleeve', [54, 78, 96]), leg: c.mat('leg', [54, 62, 76]), boot: c.mat('boot', [84, 62, 46]), vest: c.mat('vest', [128, 88, 54]),
+    shirt: c.mat('shirt', [58, 84, 104]), beard: c.mat('beard', [240, 238, 230]), brass: c.mat('brass', [206, 152, 62]), lens: c.mat('lens', [120, 226, 96], { flat: true }),
+    steel: c.mat('steel', [92, 98, 112]), gold: c.mat('gold', [232, 182, 70]), leath: c.mat('leath', [92, 64, 44]), dark: c.mat('dark', [16, 14, 20], { flat: true }),
+    cap: c.mat('cap', [62, 84, 110]), white: c.mat('white', [250, 250, 246], { flat: true }),
+  }),
+  weapon(X) {   // long rifle, barrel along the local up axis
+    const { c, m, gx, gy, A } = X;
+    c.poly(xf([[-2.2, 10], [2.2, 10], [2.6, 0], [-2.6, 0]], gx, gy, A), m.leath, { tone: 2 });                       // stock
+    c.poly(xf([[-2.8, 0], [2.8, 0], [2.4, -12], [-2.4, -12]], gx, gy, A), m.steel, { tone: 2.2 });                     // receiver
+    const bar = xf([[0, -12], [0, -34]], gx, gy, A); c.cap(bar[0][0], bar[0][1], bar[1][0], bar[1][1], 1.5, 1.2, m.steel);
+    const sc = xf([[-4, -6], [-4, -20]], gx, gy, A); c.cap(sc[0][0], sc[0][1], sc[1][0], sc[1][1], 1.9, 1.9, m.cap);
+    const lens = xf([[-4, -21]], gx, gy, A)[0]; c.px(lens[0], lens[1], m.lens); const g = xf([[0, -3], [0, -3]], gx, gy, A); c.px(g[0][0] + 1, g[0][1], m.gold, 3);
+  },
+  body(X) {
+    const { c, m, cx, b, ln, hy } = X, d = 7;
+    c.ell(cx + ln * 0.6, 33 + b * 0.6, 10, 5.4, m.shirt);
+    c.ell(cx + ln, 27 + b, 11.8, 7.8, m.vest);
+    c.poly([[cx - 9 + ln, 20 + b + 0], [cx - 5 + ln, 19 + b], [cx + 10 + ln, 34 + b], [cx + 6 + ln, 37 + b]], m.leath, { tone: 2, g: [-0.5, -0.6] });   // bandolier
+    for (let k = 0; k < 4; k++) c.px(cx - 4 + ln + k * 3, 23 + b + k * 3.3, m.brass, 3);
+    c.poly([[cx - 10, hy], [cx + 11, hy], [cx + 11, hy + 3.2], [cx - 10, hy + 3.2]], m.leath, { tone: 2 }); c.ell(cx + 1, hy + 1.6, 2.6, 2.1, m.brass);
+    c.ell(cx - 9.5 + ln, 22 + b, 5.6, 4.6, m.steel, { rot: -0.2 }); c.px(cx - 11 + ln, 22 + b, m.brass, 3);        // shoulder plate
+  },
+  head(X) {
+    const { c, m, hc } = X, hx = hc[0], hy2 = hc[1];
+    c.poly([[hx - 5, hy2 - 1], [hx - 10, hy2 - 3.5], [hx - 5.5, hy2 + 2]], m.skin, { tone: 2.4 });                  // pointed ear
+    c.ell(hx + 1, hy2, 6.4, 5.8, m.skin);
+    c.poly([[hx - 5.5, hy2 + 1.5], [hx + 7.5, hy2 + 1.5], [hx + 9.5, hy2 + 6], [hx + 7, hy2 + 14], [hx + 1.5, hy2 + 17], [hx - 3, hy2 + 14], [hx - 5.5, hy2 + 7]], m.beard, { tone: 2.8, g: [-1, -0.4], gk: 1.6 });   // big white beard
+    c.poly([[hx + 0, hy2 + 2.4], [hx + 10.5, hy2 + 2], [hx + 10, hy2 + 5.2], [hx + 1, hy2 + 5]], m.beard, { tone: 3.2, edge: false });  // moustache
+    c.ell(hx + 8.2, hy2 + 1.6, 2.9, 2.5, m.skin, { bias: 0.7 });                                                    // big nose
+    c.ell(hx - 0.5, hy2 - 5.3, 7.4, 3.2, m.cap);                                                                    // cap
+    c.cap(hx - 6, hy2 - 3.6, hx + 9, hy2 - 3.6, 0.9, 0.9, m.leath, { edge: false, dither: false });               // strap
+    for (const gx2 of [hx + 1.2, hx + 6.8]) { c.ell(gx2, hy2 - 3, 3.2, 3.2, m.brass); c.ell(gx2 + 0.3, hy2 - 3, 2, 2, m.lens, { edge: false, dither: false }); c.px(gx2 + 0.5, hy2 - 3.6, m.white); }
+  },
+};
+const SNIPER_POSES = poses({ gripX: 29, wIdle: 0.9, windX: 27, windA: 0.3, hitA: 1.5, stand: { hipY: 37, footF: [25, 43], footB: [14, 43], handF: [29, 33], handB: [12, 35] } });
+
 // ================================================ output ================================================
 function rotCCW(grid) { const H = grid.length, W = grid[0].length, out = []; for (let r = 0; r < W; r++) { let s = ''; for (let c = 0; c < H; c++) s += grid[c][W - 1 - r]; out.push(s); } return out; }
 function cropTrim(grid) {
@@ -251,7 +335,7 @@ function build(id, spec, ps) {
   }
   fs.writeFileSync(path.join(dir, 'palette.json'), JSON.stringify(alloc.pal));
 }
-build('pudge', PUDGE, PUDGE_POSES); build('sven', SVEN, SVEN_POSES); build('crystal_maiden', CM, CM_POSES); build('juggernaut', JUG, JUG_POSES);
+build('pudge', PUDGE, PUDGE_POSES); build('sven', SVEN, SVEN_POSES); build('crystal_maiden', CM, CM_POSES); build('juggernaut', JUG, JUG_POSES); build('lina', LINA, LINA_POSES); build('sniper', SNIPER, SNIPER_POSES);
 
 // roster: order is the kill-chain order (each killer becomes the next walker)
 const roster = [
@@ -261,6 +345,8 @@ const roster = [
   { id: 'sven', name: 'Sven', bolt: [90, 170, 255], abilities: ['Storm Hammer', 'Great Cleave', 'Warcry', "God's Strength"] },
   { id: 'crystal_maiden', name: 'Crystal Maiden', bolt: [150, 226, 255], abilities: ['Crystal Nova', 'Frostbite', 'Arcane Aura', 'Freezing Field'] },
   { id: 'juggernaut', name: 'Juggernaut', bolt: [255, 200, 70], abilities: ['Blade Fury', 'Healing Ward', 'Blade Dance', 'Omnislash'] },
+  { id: 'lina', name: 'Lina', bolt: [255, 140, 40], abilities: ['Dragon Slave', 'Light Strike Array', 'Fiery Soul', 'Laguna Blade'] },
+  { id: 'sniper', name: 'Sniper', bolt: [255, 230, 120], abilities: ['Shrapnel', 'Headshot', 'Take Aim', 'Assassinate'] },
 ];
 fs.writeFileSync(path.join(root, 'roster.json'), JSON.stringify(roster, null, 2) + '\n');
 console.log('wrote', roster.map(r => r.id).join(', '));

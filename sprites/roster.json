@@ -88,5 +88,35 @@
       "Blade Dance",
       "Omnislash"
     ]
+  },
+  {
+    "id": "lina",
+    "name": "Lina",
+    "bolt": [
+      255,
+      140,
+      40
+    ],
+    "abilities": [
+      "Dragon Slave",
+      "Light Strike Array",
+      "Fiery Soul",
+      "Laguna Blade"
+    ]
+  },
+  {
+    "id": "sniper",
+    "name": "Sniper",
+    "bolt": [
+      255,
+      230,
+      120
+    ],
+    "abilities": [
+      "Shrapnel",
+      "Headshot",
+      "Take Aim",
+      "Assassinate"
+    ]
   }
 ]

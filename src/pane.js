@@ -490,6 +490,80 @@ ABIL.juggernaut = [
       if (t > 0.75 && t < 1.1) { const a = 1 - (t - 0.75) / 0.35; wash(v.cx, 40, WHITE, 0.7 * a); burst(v.cx, v.my, 10 + (t - 0.75) * 120, 18, GOLD, WHITE, a, 181); }
     } },
 ];
+const LASER = [255, 60, 60], FIRE2 = [255, 200, 90], LGHT = [255, 246, 200], BOLTB = [150, 190, 255];
+const muzzle = (c, D, a) => { const mx = c.cx + D * 32, my = 28; glow(mx, my, 8, FIRE2, 0.8 * a); for (let k = 0; k < 4; k++) { const an = (k - 1.5) * 0.5; line(mx, my, mx + D * (6 + k) * Math.cos(an), my + (6 + k) * Math.sin(an), k & 1 ? WHITE : FIRE2, a); } };
+
+ABIL.lina = [
+  { id: 'slave', label: 'Dragon Slave',
+    mod(X, t) { X.c.mw = 0.3 * ph(t, -0.9, -0.6) * (1 - ph(t, -0.4, 0)); X.c.mc = FLAME; fadeV(X, FLAME, 0.4 * ph(t, 0, 0.05) * (1 - ph(t, 0.05, 0.4))); },
+    fx(X, t) {
+      const c = X.c, v = X.v, D = X.dir;
+      if (t > -0.7 && t < 0.5) { const f = ph(t, -0.7, 0), x0 = c.cx + D * 22, x1 = x0 + (v.cx - D * 8 - x0) * f, n = Math.max(2, Math.round(Math.abs(x1 - x0))), a = 1 - ph(t, 0.1, 0.5);
+        for (let i = 0; i <= n; i += 1) { const u = i / n, sp = 2 + u * 15, x = x0 + (x1 - x0) * u; for (let k = -2; k <= 2; k += 0.5) { const y = 28 + k * sp / 2.4 + Math.sin(i * 0.6 + t * 20 + k) * 1.2, col = Math.abs(k) < 1 ? LGHT : Math.abs(k) < 2 ? FIRE2 : FLAME; if ((i * 3 + k * 2) % 5 !== 0) P(x, y, col, a * (0.55 + 0.45 * u)); } } }
+      if (t > 0 && t < 0.35) burst(v.cx, v.my, 8 + t * 80, 16, FLAME, LGHT, 1 - t / 0.35, 191);
+    } },
+  { id: 'lsa', label: 'Light Strike Array',
+    mod(X, t) { fadeV(X, LGHT, 0.5 * ph(t, 0, 0.08) * (1 - ph(t, 0.1, 0.5))); },
+    fx(X, t) {
+      const v = X.v, g = ph(t, -0.9, -0.1), r = 12 + 14 * g;
+      if (t > -0.9 && t < 0.9) { const a = 1 - ph(t, 0.5, 0.9); ring(v.cx, GY - 3, r, 4 + 2 * g, FIRE2, LGHT, 0.8 * a * (0.4 + 0.6 * g)); ring(v.cx, GY - 3, r * 0.6, 2.5, FLAME, FIRE2, 0.6 * a); for (let k = 0; k < 8; k++) { const an = k * TAU / 8 + t * 3; P(v.cx + Math.cos(an) * r * 0.8, GY - 3 + Math.sin(an) * 3, LGHT, a * g); } }
+      if (t > 0 && t < 0.5) { const a = 1 - t / 0.5, w = 9 * (1 - t / 0.5) + 3; for (let y = 0; y < GY; y++) for (let x = -Math.round(w); x <= Math.round(w); x++) P(v.cx + x, y, Math.abs(x) < w * 0.4 ? LGHT : FIRE2, a * (1 - Math.abs(x) / (w + 1)) * 0.9); burst(v.cx, GY - 6, 10 + t * 50, 14, FLAME, LGHT, a, 197); }
+      flyBolt(X, t, FLAME);
+    } },
+  { id: 'soul', label: 'Fiery Soul',
+    mod(X, t) { X.c.mw = 0.35 * ph(t, -0.9, -0.5) * (1 - ph(t, 0.5, 1.0)); X.c.mc = FLAME; },
+    fx(X, t) {
+      const c = X.c, A = ph(t, -0.9, -0.5) * (1 - ph(t, 0.6, 1.2));
+      if (A > 0.02) { glow(c.cx, c.my + 2, 24, FLAME, 0.28 * A); for (let i = 0; i < 20; i++) { const f = ((t + 0.9) * 1.2 + rnd(i)) % 1, x = c.cx + (rnd(i + 30) - 0.5) * 34 + Math.sin(f * 9 + i) * 2, y = GY - 3 - f * 46; P(x, y, f < 0.4 ? LGHT : f < 0.7 ? FIRE2 : FLAME, A * (1 - f)); } ring(c.cx, c.my + 2, 20 + Math.sin(t * 9) * 2, 26, FLAME, FIRE2, 0.4 * A); }
+      flyBolt(X, t, FLAME);
+    } },
+  { id: 'laguna', label: 'Laguna Blade',
+    mod(X, t) { X.c.mw = 0.25 * ph(t, -0.9, -0.6) * (1 - ph(t, -0.4, 0)); X.c.mc = BOLTB; fadeV(X, WHITE, 0.55 * ph(t, 0, 0.04) * (1 - ph(t, 0.04, 0.3))); },
+    fx(X, t) {
+      const c = X.c, v = X.v, D = X.dir;
+      if (t > -0.5 && t < -0.05) { glow(c.cx + D * 24, 26, 6 + 8 * ph(t, -0.5, -0.05), BOLTB, 0.7); for (let k = 0; k < 6; k++) { const an = t * 20 + k * 1.05; P(c.cx + D * 24 + Math.cos(an) * 8, 26 + Math.sin(an) * 8, WHITE, 0.9); } }
+      if (t > -0.05 && t < 0.55) { const a = 1 - ph(t, 0.15, 0.55), x0 = c.cx + D * 24, x1 = v.cx - D * 4; for (let j = 0; j < 3; j++) zig(x0, 26, x1, v.my - 4 + j * 2, j ? BOLTB : WHITE, a, 211 + j * 5 + Math.floor(t * 30)); wash(v.cx, 36, BOLTB, 0.45 * a); burst(v.cx, v.my, 10 + t * 70, 16, WHITE, BOLTB, a, 223); }
+    } },
+];
+
+ABIL.sniper = [
+  { id: 'shrapnel', label: 'Shrapnel',
+    mod(X, t) { fadeV(X, STEEL, 0.25 * ph(t, 0, 0.05) * (1 - ph(t, 0.05, 0.3))); },
+    fx(X, t) {
+      const c = X.c, v = X.v, D = X.dir;
+      if (t > -0.8 && t < -0.7) muzzle(c, D, 1 - (t + 0.8) / 0.1);
+      if (t > -0.8 && t < -0.1) { const f = ph(t, -0.8, -0.1), x = c.cx + D * 34 + (v.cx - c.cx - D * 34) * f, y = 28 - Math.sin(f * Math.PI) * 24; P(x, y, WHITE, 1); P(x - D, y + 1, FIRE2, 0.7); P(x - D * 2, y + 2, FLAME, 0.4); }
+      const A = ph(t, -0.1, 0.1) * (1 - ph(t, 1.4, 2.0));
+      if (A > 0.02) { ring(v.cx, GY - 3, 30, 6, STEEL, WHITE, 0.55 * A); for (let i = 0; i < 28; i++) { const f = ((t + 0.1) * 2.2 + rnd(i)) % 1, x = v.cx + (rnd(i + 60) - 0.5) * 56, y = f * (GY - 3); P(x, y, i & 1 ? STEEL : FIRE2, A * (0.5 + 0.5 * f)); P(x - 1, y - 2, i & 1 ? STEEL : FIRE2, A * 0.4); } }
+      if (t > -0.1 && t < 0.25) burst(v.cx, v.top - 6, 10 + t * 70, 12, FIRE2, WHITE, 1 - t / 0.25, 233);
+    } },
+  { id: 'headshot', label: 'Headshot',
+    mod(X, t) { X.v.dx += -X.dir * 5 * ph(t, 0, 0.12) * (X.hold ? 1 : 1 - ph(t, 0.8, 1.2)); fadeV(X, WHITE, 0.5 * ph(t, 0, 0.03) * (1 - ph(t, 0.03, 0.2))); },
+    fx(X, t) {
+      const c = X.c, v = X.v, D = X.dir;
+      if (t > -0.12 && t < 0.02) muzzle(c, D, 1);
+      if (t > -0.12 && t < 0) { const x0 = c.cx + D * 34, x1 = v.cx + v.dx, f = ph(t, -0.12, 0), x = x0 + (x1 - x0) * f; for (let k = 0; k < 14; k++) P(x - D * k * 2, 28 + (v.top + 6 - 28) * (f - k * 0.02 > 0 ? f - k * 0.02 : 0), k < 2 ? WHITE : FIRE2, 1 - k * 0.07); }
+      if (t > 0 && t < 0.4) { burst(v.cx + v.dx, v.top + 6, 4 + t * 60, 12, RED, WHITE, 1 - t / 0.4, 241); ring(v.cx + v.dx, v.top + 6, 3 + t * 40, 3 + t * 30, WHITE, FIRE2, 1 - t / 0.4); }
+    } },
+  { id: 'aim', label: 'Take Aim',
+    mod(X, t) { X.c.mw = 0.2 * ph(t, -0.9, -0.6) * (1 - ph(t, -0.3, 0)); X.c.mc = LASER; fadeV(X, WHITE, 0.4 * ph(t, 0, 0.03) * (1 - ph(t, 0.03, 0.25))); },
+    fx(X, t) {
+      const c = X.c, v = X.v, D = X.dir, g = ph(t, -0.8, -0.1), r = 26 - 14 * g, a = ph(t, -0.8, -0.6) * (1 - ph(t, 0, 0.3)), cx = v.cx, cy = v.my - 4;
+      if (a > 0.02) { ring(cx, cy, r, r, LASER, ORG, 0.85 * a); line(cx - r - 6, cy, cx + r + 6, cy, LASER, 0.7 * a); line(cx, cy - r - 6, cx, cy + r + 6, LASER, 0.7 * a); P(cx, cy, WHITE, a); line(c.cx + D * 34, 28, cx, cy, LASER, 0.25 * a); }
+      if (t > -0.05 && t < 0.02) muzzle(c, D, 1);
+      if (t > 0 && t < 0.3) burst(cx, cy, 6 + t * 70, 12, LASER, WHITE, 1 - t / 0.3, 251);
+    } },
+  { id: 'assassinate', label: 'Assassinate',
+    mod(X, t) { X.c.mw = 0.25 * ph(t, -0.9, -0.5) * (1 - ph(t, -0.2, 0)); X.c.mc = LASER; fadeV(X, WHITE, 0.7 * ph(t, 0, 0.04) * (1 - ph(t, 0.04, 0.35))); X.v.dx += -X.dir * 8 * ph(t, 0, 0.15); X.v.dy -= Math.round(4 * ph(t, 0, 0.1) * (1 - ph(t, 0.1, 0.4))); },
+    fx(X, t) {
+      const c = X.c, v = X.v, D = X.dir, g = ph(t, -0.9, -0.15), a = ph(t, -0.9, -0.7) * (1 - ph(t, 0, 0.3)), cx = v.cx, cy = v.my - 4;
+      if (a > 0.02) { line(c.cx + D * 34, 28, cx, cy, LASER, 0.5 * a); const r = 34 - 22 * g; ring(cx, cy, r, r, LASER, ORG, 0.9 * a); ring(cx, cy, r * 0.55, r * 0.55, LASER, WHITE, 0.7 * a); line(cx - r - 8, cy, cx + r + 8, cy, LASER, 0.8 * a); line(cx, cy - r - 8, cx, cy + r + 8, LASER, 0.8 * a); }
+      if (t > -0.06 && t < 0.04) muzzle(c, D, 1);
+      if (t > 0 && t < 0.25) { const aa = 1 - t / 0.25; wash(cx, 44, WHITE, 0.8 * aa); for (let k = 0; k < 9; k++) P(c.cx + D * 34 + (cx - c.cx - D * 34) * (k / 8), 28 + (cy - 28) * (k / 8), WHITE, aa); }
+      if (t > 0 && t < 0.9) burst(cx, cy, 10 + t * 60, 18, RED, ORG, 1 - t / 0.9, 257);
+    } },
+];
+
 function blinkFx(cx, cy, s) {                                 // Blink Dagger flash at one end of the jump, s 0..1
   if (s <= 0 || s >= 1) return; const a = 1 - s;
   glow(cx, cy, 22, ICEW, 0.9 * a); ring(cx, cy, 4 + 26 * s, 3 + 20 * s, ICE, ICEW, a);

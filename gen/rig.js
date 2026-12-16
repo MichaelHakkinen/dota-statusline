@@ -76,7 +76,7 @@ class Canvas {
       let row = '';
       for (let x = 0; x < CW; x++) {
         const m = this.m[y * CW + x]; if (m < 0) { row += '.'; continue; }
-        const tn = this.mats[m].flat ? 0 : this.t[y * CW + x], col = this.mats[m].ramp[tn].map(v => Math.round(clamp(v, 0, 255))), k = col.join(',');
+        const tn = this.mats[m].flat ? 2 : this.t[y * CW + x], col = this.mats[m].ramp[tn].map(v => Math.round(clamp(v, 0, 255))), k = col.join(',');
         if (!(k in key)) { if (alloc.n >= pool.length) throw new Error('palette overflow'); key[k] = pool[alloc.n++]; pal[key[k]] = col; }
         row += key[k];
       }
