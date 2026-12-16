@@ -118,5 +118,65 @@
       "Take Aim",
       "Assassinate"
     ]
+  },
+  {
+    "id": "drow_ranger",
+    "name": "Drow Ranger",
+    "bolt": [
+      140,
+      210,
+      255
+    ],
+    "abilities": [
+      "Frost Arrows",
+      "Gust",
+      "Multishot",
+      "Marksmanship"
+    ]
+  },
+  {
+    "id": "earthshaker",
+    "name": "Earthshaker",
+    "bolt": [
+      214,
+      150,
+      70
+    ],
+    "abilities": [
+      "Fissure",
+      "Enchant Totem",
+      "Aftershock",
+      "Echo Slam"
+    ]
+  },
+  {
+    "id": "phantom_assassin",
+    "name": "Phantom Assassin",
+    "bolt": [
+      120,
+      230,
+      200
+    ],
+    "abilities": [
+      "Stifling Dagger",
+      "Phantom Strike",
+      "Blur",
+      "Coup de Grace"
+    ]
+  },
+  {
+    "id": "zuus",
+    "name": "Zeus",
+    "bolt": [
+      255,
+      244,
+      140
+    ],
+    "abilities": [
+      "Arc Lightning",
+      "Lightning Bolt",
+      "Heavenly Jump",
+      "Thundergod's Wrath"
+    ]
   }
 ]
