@@ -1,0 +1,92 @@
+[
+  {
+    "id": "axe",
+    "name": "Axe",
+    "bolt": [
+      255,
+      110,
+      50
+    ],
+    "abilities": [
+      "Berserker's Call",
+      "Battle Hunger",
+      "Counter Helix",
+      "Culling Blade"
+    ]
+  },
+  {
+    "id": "necrolyte",
+    "name": "Necrophos",
+    "bolt": [
+      150,
+      230,
+      70
+    ],
+    "abilities": [
+      "Death Pulse",
+      "Ghost Shroud",
+      "Heartstopper Aura",
+      "Reaper's Scythe"
+    ]
+  },
+  {
+    "id": "pudge",
+    "name": "Pudge",
+    "bolt": [
+      200,
+      120,
+      80
+    ],
+    "abilities": [
+      "Meat Hook",
+      "Rot",
+      "Flesh Heap",
+      "Dismember"
+    ]
+  },
+  {
+    "id": "sven",
+    "name": "Sven",
+    "bolt": [
+      90,
+      170,
+      255
+    ],
+    "abilities": [
+      "Storm Hammer",
+      "Great Cleave",
+      "Warcry",
+      "God's Strength"
+    ]
+  },
+  {
+    "id": "crystal_maiden",
+    "name": "Crystal Maiden",
+    "bolt": [
+      150,
+      226,
+      255
+    ],
+    "abilities": [
+      "Crystal Nova",
+      "Frostbite",
+      "Arcane Aura",
+      "Freezing Field"
+    ]
+  },
+  {
+    "id": "juggernaut",
+    "name": "Juggernaut",
+    "bolt": [
+      255,
+      200,
+      70
+    ],
+    "abilities": [
+      "Blade Fury",
+      "Healing Ward",
+      "Blade Dance",
+      "Omnislash"
+    ]
+  }
+]

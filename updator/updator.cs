@@ -119,7 +119,7 @@ static class Updator
 
         if (!NodeOnPath()) Console.WriteLine("warning: 'node' was not found on PATH. The hooks and the pane need Node.js.");
         Console.WriteLine();
-        Console.WriteLine((existed ? "Updated." : "Installed.") + " Run the pane in a tall terminal (18+ rows):");
+        Console.WriteLine((existed ? "Updated." : "Installed.") + " Run the pane in a tall terminal (26+ rows):");
         Console.WriteLine("  node \"" + Path.Combine(dotaDir, "pane.js") + "\"");
         return 0;
     }

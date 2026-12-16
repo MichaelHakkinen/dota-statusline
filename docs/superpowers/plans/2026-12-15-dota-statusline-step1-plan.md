@@ -1,107 +1,139 @@
 # Dota Statusline, step 1: build plan
 
-Spec: `docs/superpowers/specs/2026-12-15-dota-statusline-design.md` (approved 2026-12-15).
+Spec: `docs/superpowers/specs/2026-12-15-dota-statusline-design.md` (approved 2026-12-15, updated 2026-12-16 to match what was built).
 Reference implementation to read before each phase: a local clone of `MichaelHakkinen/camel-statusline` (clone it into the scratchpad or `assets-src/camel/`; do not commit it).
 
-Step 1 is done when all four hold (from the spec):
-1. `bash install.sh` sets it up and the statusline shows the scene.
-2. Axe and Necrophos play the full kill chain using every base ability and ultimate of theirs.
-3. Hooks drive the four states: working, tool running, permission needed, idle.
-4. Measured CPU is under 0.1% of the whole PC (1.2% of one core) for the pane, working and idle, and for the statusline at a refresh interval of 3 s or more. The pane lowers its fps until it fits. See the spec's "CPU budget change".
+## Status (2026-12-16)
+
+Done:
+- Phase 0, verify the unknowns. Antigravity shows 26 rows and truecolor half-blocks; the chat panel shows no statusLine; hooks fire from it.
+- Phase 2, the engine, in the form of the pane (`src/pane.js`): pixel buffer, cell-level diff, cached static layer, pre-rendered 24 s environment loop, adaptive fps, hook-driven state.
+- Phase 3, the lane and creeps: lane, hills, ancients (Radiant temple, Dire fortress), towers that wear down and regrow, creeps fighting, idle skirmish.
+- Phase 7.1, the installer `updator.exe`.
+- Hero art for Axe and Necrophos at 48 px: idle, walkA, walkB, atk1, atk2, die1, die2, from `gen/rig.js` and `gen/heroes.js`.
+- Phase 6.2 and 6.3 for the four states (hook writer and scene behaviour for working, tool, permission, idle).
+
+Partial:
+- Phase 1, art pipeline. The hand-built shading renderer replaced the fetch, downsample and draft-grid idea. Reference portraits are fetched by hand into `assets-src/` for colour only. A contact sheet (`gen/sheet.js`) exists; the side by side comparison with the reference does not.
+- Phases 4 and 5, Axe and Necrophos. Walk, idle, attack and death frames exist. The ability animations and effects do not.
+- Phase 6.1, kill chain. The chain runs and alternates the two heroes with a basic strike and a bolt. It does not yet use their abilities.
+- Phase 7.2 and 7.3, measurement and tuning. Numbers were measured by hand (see the spec's "CPU budget"); there is no committed measurement script. The owner accepted about 0.22% while working instead of the 0.1% ceiling.
+
+Open:
+- Phase 2.4, statusline mode (CLI), and any shared statusline path. Not built.
+- Phase 7.4, a demo script that cycles every state. Only the env variables `DOTA_STATE`, `DOTA_FPS`, `DOTA_SECS`, `DOTA_DUMP` and `DOTA_SIM` exist for testing.
+- Phase 8, hand-off for step 2.
+- Ability and item effects (Blink Dagger, Eul's Scepter, all hero abilities), more heroes, camel-style extra states.
+
+## Step 1 done criteria (revised)
+
+1. `updator.exe install` sets up the pane and the hooks. Done.
+2. Axe and Necrophos play the kill chain. Done for the chain with basic strike and bolt; using every base ability and ultimate is moved to the next step.
+3. Hooks drive the four states: working, tool running, permission needed, idle. Done.
+4. Measured pane CPU is recorded. The original ceiling was 0.1% of the whole PC (1.2% of one core). The pane measures about 0.22 to 0.26% working, 0.21% tool, 0.13% permission and idle at 130 columns. The owner accepted about 0.22% while working. See the spec's "CPU budget".
 
 Rule for every task: stop at the end of each phase, show the owner the result (terminal screenshot or measurement), and wait before the next phase. No push to GitHub without the owner saying so.
 
 ## Repository layout
 
 ```
-sprites/<hero>/<frame>.txt     hand-drawn 32-row pixel grids, one palette letter per pixel
-sprites/<hero>/palette.txt     palette per hero
-sprites/world/                 lane tiles, creeps, effects, bubbles
-gen/                           build, reference-fetch, measure scripts
-src/dota.pl                    the single program: statusline mode and pane mode
-src/hook.sh                    tiny hook writer (state file)
-install.sh / uninstall.sh
+src/pane.js                    the pane: scene, simulation, renderer (deployed to ~/.claude/dota/pane.js)
+src/hook.js                    tiny hook writer (state file)
+sprites/<hero>/<frame>.txt     generated 48-row pixel grids, one palette letter per pixel
+sprites/<hero>/palette.json    palette per hero
+gen/rig.js                     shading renderer used to draw heroes
+gen/heroes.js                  hero poses and frame generator
+gen/sheet.js                   HTML contact sheet of all frames
+gen/preview_grid.js            preview one grid file
+gen/probe.js                   phase 0 terminal size and colour probe
+updator/updator.cs, build.cmd  installer source and build script (output bin/updator.exe, gitignored)
 docs/
-assets-src/                    gitignored: official reference images, camel clone
+assets-src/                    gitignored: Valve reference images for colour, camel clone
 ```
 
-## Phase 0: verify the unknowns (no product code)
+Earlier drafts listed `src/dota.pl`, `src/hook.sh`, `install.sh`, `uninstall.sh`, `sprites/world/` and `palette.txt`. None of these exist; the world art (lane, ancients, towers, creeps, bubble, bolts) is drawn in code inside `src/pane.js`.
 
-Throwaway scripts only, kept in the scratchpad.
+## Phase 0: verify the unknowns (no product code) - DONE
 
-- 0.1 Height and rendering in the owner's environment. The owner uses the Claude chat panel in Antigravity, so the main view is a pane in an integrated terminal. The owner runs a probe (`phase0/probe.pl`, 26 numbered rows) in an Antigravity terminal and reports how many rows and columns fit, and whether the half-block colors render correctly. Separately, optionally, install a temporary `statusLine` to see whether the chat panel shows it at all (expected: no). Output: the real usable row count. If a 22-row scene does not fit in a normal panel size, stop and ask the owner to choose a smaller sprite height before going on.
-- 0.1b Hooks check: install a temporary hook that appends a line to a file, and confirm it fires from the chat panel for UserPromptSubmit, PreToolUse and Stop. Remove it afterwards.
-- 0.2 Runtime check: confirm the command runs under Git Bash with `perl` and `bash` on PATH. Time a perl script that reads one cache file and prints 22 rows of truecolor. Record CPU per launch with the PowerShell measurement used earlier.
-- 0.3 Pane check: perl writing a full 22-row frame to Windows Terminal at 30 fps. Record our process CPU. This is the first estimate of whether 30 fps fits.
+Throwaway scripts only.
 
-Exit: a short results note appended to the spec's Open risks section, and the owner confirms the height.
+- 0.1 Height and rendering in the owner's environment. Result: the Antigravity integrated terminal shows all 26 probe rows (`gen/probe.js`, node version) with correct half-block colours, so the scene height is limited only by the choice of sprite size. The chat panel does not show a `statusLine`.
+- 0.1b Hooks check. Result: hooks fire from the chat panel (verified).
+- 0.2 Runtime check. Result: node is the runtime (the perl idea was dropped, see the spec).
+- 0.3 Pane check: a full frame at 30 fps was measured and found over the original budget when every cell is redrawn, which led to the cell-level diff and the cached layers in phase 2.
 
-## Phase 1: reference art pipeline
+Exit: results recorded in the spec; the owner confirmed the height, later raised from 32 px to 48 px.
 
-- 1.1 `gen/fetch_refs.*`: fetch Axe and Necrophos reference images (portraits and ability icons) from the Dota 2 wiki or Valve's public image servers into `assets-src/`. If a fetch fails, ask the owner to place images there.
-- 1.2 `gen/draft_grid.*`: downsample a reference image to 32 px tall and fit it to a per-hero palette of at most 24 colors, writing a draft grid to `sprites/<hero>/draft.txt` for hand editing.
-- 1.3 Preview tool (kept from the earlier spike idea): render any grid file to the terminal and to an HTML page, side by side with the reference.
+## Phase 1: art pipeline - CHANGED, PARTIAL
 
-Exit: Axe and Necrophos each have a palette and a reviewed idle frame. Owner signs off on the look before animation work.
+The original phase (fetch official images, downsample them to a palette, hand edit the draft) was replaced by a generator. Official images are used only as colour and gear reference, kept in the gitignored `assets-src/`.
 
-## Phase 2: the engine
+- 1.1 Reference portraits for Axe and Necrophos fetched by hand into `assets-src/`. Never committed.
+- 1.2 `gen/rig.js` and `gen/heroes.js` generate the frames from pose numbers, with a global colour-to-letter palette allocator. Replaces `draft_grid`.
+- 1.3 `gen/sheet.js <out.html>` and `gen/preview_grid.js` for review. A side by side view against the reference is not built.
 
-Read camel's `camel-lib.sh`, `statusline.sh`, `camel-hook.sh` and `camel-player.pl` first.
+Exit: Axe and Necrophos each have a palette and reviewed frames. Owner signs off on the look before animation work. Done for the current frames.
 
-- 2.1 Grid format and packer: `gen/pack.*` converts grids into render-ready cell data (half-block `▀`, fg top pixel, bg bottom pixel), so runtime does no parsing of text grids.
-- 2.2 Scene model: a pure function of (time, state file) giving a list of sprites with positions and frame ids. Contents: lane, creeps, heroes, effects. The kill chain is a scripted sequence picked by a seeded sequence, so the statusline and the pane agree.
-- 2.3 Renderer: composites the scene into rows, with a frame cache keyed by cycle phase, as camel does. Only changed rows are sent in pane mode.
-- 2.4 Statusline mode: reads stdin JSON (session id, model), reads the state file, prints the cached frame. Honors `COLUMNS` minus the margin. Exits 0 always.
-- 2.5 State file: written atomically (temp file, then rename). Fields: state name, timestamp, current chain index.
-- 2.6 Pane mode: alternate screen, wrap off, absolute cursor positions, synchronized updates, 30 fps target with a settable lower cap.
+## Phase 2: the engine - DONE (as the pane)
 
-Exit: a placeholder scene (colored boxes) animates in both modes at the right size. Measure CPU here, before any art exists, to catch engine problems early.
+Camel's `camel-lib.sh`, `statusline.sh`, `camel-hook.sh` and `camel-player.pl` were the reference.
 
-## Phase 3: the lane and creeps
+- 2.1 Grid format: text grids loaded by the pane into per-frame pixel lists at start. No separate packer was needed; the earlier `gen/pack.*` step was dropped.
+- 2.2 Scene model: a function of the clock and the state file, in `frame()`. The kill chain is a fixed 16 s sequence that alternates the heroes.
+- 2.3 Renderer: RGB buffer to half-block cells, cell-level diff against the previous frame, synchronized updates.
+- 2.4 Statusline mode: NOT BUILT.
+- 2.5 State file: written atomically by `src/hook.js` ("<state> <epoch>"). The earlier idea of a chain index field was dropped.
+- 2.6 Pane mode: alternate screen, wrap off, absolute cursor positions, synchronized updates, adaptive fps (working and tool 30, permission 8, idle 5).
 
-- 3.1 Lane background: colorful ground, trees, a tower silhouette, with tiling that scrolls with the camera.
-- 3.2 Creeps: Radiant and Dire melee and ranged creeps, each with walk and attack frames, fighting in the background in pairs.
-- 3.3 Idle skirmish: a background loop of creeps (and later heroes) trading blows in place.
+Exit: measured CPU early, and the engine reworked until it was close to the budget.
 
-Exit: the lane and creeps run in both modes. Measure CPU.
+## Phase 3: the lane and creeps - DONE
 
-## Phase 4: Axe
+- 3.1 Lane background: sky gradient, two hill layers, grass edge and dirt lane. The ancients and towers sit at both ends.
+- 3.2 Creeps: Radiant and Dire melee creeps, with a swing frame, fighting in front of the towers.
+- 3.3 Idle skirmish: the two heroes trade harmless bolts in place.
+- Beyond the original plan: Radiant marble-temple ancient and Dire spiked-fortress ancient with pulsing crystals; towers that wear down over 16 s, collapse to rubble, and regrow, on a 24 s cycle; a pre-rendered 24 s environment loop.
 
-- 4.1 Frames: walk, idle, attack, death.
-- 4.2 Abilities, one set of frames and effects each: Berserker's Call, Battle Hunger, Counter Helix, Culling Blade.
-- 4.3 Verify each ability against the real game (references from phase 1) for color, shape, and timing.
+## Phase 4: Axe - PARTIAL
 
-## Phase 5: Necrophos
+- 4.1 Frames: walk (two), idle, attack (two), death (two). Done, 48 px.
+- 4.2 Abilities, one set of frames and effects each: Berserker's Call, Battle Hunger, Counter Helix, Culling Blade. NOT BUILT.
+- 4.3 Verify each ability against the real game for color, shape, and timing. Open.
 
-- 5.1 Frames: walk, idle, attack, death.
-- 5.2 Abilities: Death Pulse, Ghost Shroud, Heartstopper Aura, Reaper's Scythe.
-- 5.3 Verify against references.
+## Phase 5: Necrophos - PARTIAL
 
-Phases 4 and 5 may be delegated in parallel only if frame formats from phase 2 are frozen. Each frame still needs an owner-visible preview.
+- 5.1 Frames: as for Axe. Done. The sprite folder is `sprites/necrolyte` (the game's internal name).
+- 5.2 Abilities: Death Pulse, Ghost Shroud, Heartstopper Aura, Reaper's Scythe. NOT BUILT.
+- 5.3 Verify against references. Open.
 
-## Phase 6: kill chain and Claude reactions
+## Phase 6: kill chain and Claude reactions - PARTIAL
 
-- 6.1 Kill chain sequencer: Axe walks, Necrophos kills Axe with a randomly picked ability, Necrophos walks, a second slot kills him. With only two heroes the chain alternates Axe and Necrophos killing each other. Every ability must appear over time; the sequencer cycles abilities so none is skipped.
-- 6.2 Hook writer `src/hook.sh`: maps hook events to state, following camel's table: working (UserPromptSubmit, PostToolUse), tool running (PreToolUse), permission needed (PermissionRequest and permission_prompt notification), idle (Stop). Extra states from camel get Dota actions but are not part of acceptance: finished (hero stands victorious or sits at the fountain), error (hero stunned), rate limit (hero rests at the fountain).
-- 6.3 Scene behavior per state: working advances the chain, tool running makes the current hero cast an ability, permission needed freezes the hero with a "?" bubble, idle plays the in-place skirmish.
+- 6.1 Kill chain sequencer: done for two heroes alternating with a basic strike and a coloured bolt. Cycling through every ability is open.
+- 6.2 Hook writer `src/hook.js`: UserPromptSubmit and PostToolUse give working, PreToolUse gives tool, PermissionRequest and Notification(permission_prompt) give permission, Stop gives idle. Done. Extra states from camel (finished, error, rate limit) are not built.
+- 6.3 Scene behavior per state: working advances the chain, tool adds sparks (the hero does not yet cast an ability), permission freezes the chain with a blinking "?" bubble, idle plays the in-place skirmish. Done apart from the ability casting.
 
-## Phase 7: install and measure
+## Phase 7: install and measure - PARTIAL
 
-- 7.1 `updator.exe` (owner's request, replaces separate install and uninstall scripts): one Windows program with subcommands `install`, `update` and `uninstall`. Source in `tools/updator/Updator.cs`, built with the .NET Framework C# compiler already on this PC (`csc.exe`, no extra install) by `gen/build_updator.*` into `bin/updator.exe` (gitignored). It copies files to `~/.claude/dota/`, backs up `~/.claude/settings.json`, merges the `statusLine` (refresh interval 3 s or more) and hooks, keeps unrelated hooks, and replaces older dota hooks. `update` re-copies the files and re-merges the config without touching the owner's other settings. `uninstall` removes only what it added, using the backup and an ownership marker on its own hook entries.
-- 7.2 Measurement script: samples our processes with Windows CPU time over several minutes in three conditions (statusline idle, statusline while Claude works, pane at its chosen fps). Reports percent of one core and percent of the whole PC (divide by 12 threads).
-- 7.3 Tune: if the pane is over budget, lower its fps cap or send fewer rows until it fits. If the statusline is over, raise nothing without asking the owner. Record final numbers in the spec.
-- 7.4 Demo script that cycles through every state, as camel's does.
+- 7.1 `updator.exe`: DONE. Source `updator/updator.cs`, built by `updator\build.cmd` into `bin\updator.exe` (gitignored). It copies `pane.js`, `hook.js` and mirrors `sprites/` into `~/.claude/dota/`, merges only its own hook entries (marker `dota/hook.js`), backs up `settings.json` to `settings.json.bak-dota-*` on every change, and refuses a `settings.json` it cannot parse. `--dry-run`, `--src` and `--home` are supported. It does not set a `statusLine`.
+- 7.2 Measurement script: partial. Numbers were taken by sampling CPU time of the pane process by hand; the headless `DOTA_SIM` mode exists for measurement but no script is committed.
+- 7.3 Tune: done for the pane through the cell diff and the cached layers. Result recorded in the spec. The owner accepted about 0.22% while working.
+- 7.4 Demo script that cycles through every state: open. `DOTA_STATE=<state> node src/pane.js` forces a state.
 
-Exit: all four step-1 criteria checked and shown to the owner with numbers and screenshots.
+## Phase 8: hand-off for step 2 - OPEN
 
-## Phase 8: hand-off for step 2
-
-- 8.1 Write the batch recipe: how to add a hero (fetch refs, draft grid, palette, frames, abilities, verify) and the per-hero checklist.
+- 8.1 Write the batch recipe: how to add a hero (reference portraits for colour, pose numbers in `gen/heroes.js`, palette, frames, abilities, verify) and the per-hero checklist.
 - 8.2 Propose the first batch of about 10 heroes, with Blink Dagger and Eul's Scepter, and ask the owner to approve the list.
+
+## Next steps (owner's order)
+
+1. Ability and item effects, hand-drawn: Blink Dagger, Eul's Scepter, every hero's abilities.
+2. Heroes in batches of about 10.
+3. CLI statusline mode, `refreshInterval` of 3 s or more.
+4. Camel-style extra states.
 
 ## Risks to watch while building
 
-- Scene height is 18 rows (camel's height). Phase 0 confirmed the owner's Antigravity terminal shows 26 rows. Layout budget is tight: 16 hero rows + ground + label, so the lane and creeps must live behind the hero inside those rows.
-- Pane over budget at 30 fps: caught in phase 2 with placeholders, before art is drawn.
-- Drawing quality: a 32 px sprite cannot copy a portrait. Expect to redraw by hand and iterate with the owner at phase 1.
+- Pane CPU: about 0.22 to 0.26% while working versus the original 0.1% ceiling, accepted by the owner. Effects and more heroes will add cost. Levers if needed: cap working fps near 15, cheaper per-hero compositing.
+- The pane needs 26 rows and at least 90 columns; a smaller panel shows only a message.
+- Drawing quality: a 48 px sprite cannot copy a portrait. Expect to iterate with the owner on every hero.
 - Valve images must never reach git: `assets-src/` is gitignored. Check `git status` before every commit.
