@@ -225,10 +225,11 @@ const JUG = {
     c.poly([[hx - 4, hy2 - 5], [hx - 8, hy2 - 12], [hx - 2, hy2 - 8], [hx + 0, hy2 - 13], [hx + 3, hy2 - 8], [hx + 6, hy2 - 11], [hx + 6, hy2 - 4]], m.hair, { tone: 2.2 });   // topknot spikes
     c.ell(hx - 4, hy2 + 3, 6.6, 8.6, m.hair);                                                       // hair behind the mask
     c.ell(hx + 0.5, hy2, 6.6, 7.6, m.bone);                                                         // mask
-    c.poly([[hx + 1, hy2 - 4], [hx + 8, hy2 + 1.5], [hx + 4.5, hy2 + 9.5], [hx + 1, hy2 + 9.5]], m.bone, { tone: 3, g: [-1, -0.4] });   // long nose guard
+    c.poly([[hx + 1, hy2 - 4], [hx + 6.5, hy2 + 1.5], [hx + 4.5, hy2 + 8], [hx + 1, hy2 + 9.5]], m.bone, { tone: 3, g: [-1, -0.4] });   // long nose guard
     c.cap(hx - 3, hy2 - 3.5, hx + 5, hy2 - 2.5, 1, 1, m.dark, { edge: false, dither: false });
     c.px(hx + 1, hy2 - 1.2, m.glow); c.px(hx + 2, hy2 - 1.2, m.glow); c.px(hx + 4, hy2 - 1.2, m.glow); c.px(hx + 5, hy2 - 1.2, m.glow);
-    c.cap(hx - 2, hy2 + 3, hx + 3, hy2 + 7, 0.5, 0.5, m.dark, { edge: false, dither: false });
+    c.cap(hx - 1, hy2 + 5.5, hx + 4, hy2 + 5.5, 0.6, 0.6, m.dark, { edge: false, dither: false });
+    for (const dx of [0, 1.8, 3.6]) c.cap(hx - 0.5 + dx, hy2 + 4, hx - 0.5 + dx, hy2 + 7, 0.3, 0.3, m.dark, { edge: false, dither: false });   // grille teeth
     c.ell(hx + 1.5, hy2 - 5.5, 6.4, 2.4, m.hair, { bias: 0.2 });                                   // fringe over the brow
   },
 };
