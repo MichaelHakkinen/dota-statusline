@@ -58,7 +58,7 @@ function humanoid(P, alloc, S) {
 const PUDGE = {
   sh: 12, armR: 5.2, legR: 5.4, footR: 5.8, handR: 3.2, greave: null,
   mats: c => ({
-    skin: c.mat('skin', [206, 168, 138]), sleeve: c.mat('sleeve', [200, 160, 132]), leg: c.mat('leg', [66, 54, 64]), boot: c.mat('boot', [70, 48, 38]),
+    skin: c.mat('skin', [204, 174, 148]), sleeve: c.mat('sleeve', [198, 166, 142]), leg: c.mat('leg', [66, 54, 64]), boot: c.mat('boot', [70, 48, 38]),
     apron: c.mat('apron', [104, 62, 46]), blood: c.mat('blood', [150, 30, 30], { flat: true }), green: c.mat('green', [86, 160, 62]), teeth: c.mat('teeth', [236, 218, 150]),
     dark: c.mat('dark', [20, 12, 12], { flat: true }), white: c.mat('white', [246, 242, 232], { flat: true }), steel: c.mat('steel', [156, 160, 170]), rust: c.mat('rust', [128, 92, 64]),
     wood: c.mat('wood', [112, 76, 46]), belt: c.mat('belt', [88, 58, 42]), gold: c.mat('gold', [226, 180, 70]), stitch: c.mat('stitch', [96, 56, 50], { flat: true }),
@@ -68,6 +68,8 @@ const PUDGE = {
     c.cap(h[0][0], h[0][1], h[1][0], h[1][1], 1.9, 1.9, m.wood, { edge: false });
     c.poly(xf([[-3, -6], [-4, -22], [10, -25], [13, -9], [5, -6]], gx, gy, A), m.steel, { tone: 2.3, g: [1, -0.6] });
     c.poly(xf([[-3, -6], [-4, -9], [13, -12], [13, -9], [5, -6]], gx, gy, A), m.rust, { tone: 2, edge: false });
+    const hole = xf([[1, -17], [2, -17], [1, -16], [2, -16]], gx, gy, A); for (const q of hole) c.px(q[0], q[1], m.dark);
+    const bl = xf([[8, -21], [11, -15], [6, -12]], gx, gy, A); for (const q of bl) c.px(q[0], q[1], m.blood);
     const e = xf([[10, -24], [12, -10]], gx, gy, A); c.cap(e[0][0], e[0][1], e[1][0], e[1][1], 0.7, 0.7, m.white, { edge: false, dither: false });
   },
   backHand(X) {   // chain and hook dangling from the back hand
@@ -93,11 +95,13 @@ const PUDGE = {
     c.ell(hx, hy2 + 1, 7.6, 7, m.skin);                                                                                                                                       // head
     c.ell(hx + 2.5, hy2 + 6.5, 7.4, 5, m.skin);                                                                                                                               // heavy jaw
     c.cap(hx + 0.5, hy2 - 2.8, hx + 8, hy2 - 3.6, 1, 1.2, m.dark, { edge: false, dither: false });                                                                              // brow
-    for (const ex of [2, 7]) { c.px(hx + ex, hy2 - 1, m.white); c.px(hx + ex + 1, hy2 - 1, m.white); c.px(hx + ex + (ex === 2 ? 1 : 0), hy2 - 1, m.dark); }
+    for (const ex of [2, 7]) { c.px(hx + ex, hy2 - 1.5, m.white); c.px(hx + ex + 1, hy2 - 1.5, m.white); c.px(hx + ex, hy2 - 0.5, m.white); c.px(hx + ex + 1, hy2 - 0.5, m.white); c.px(hx + ex + (ex === 2 ? 1 : 0), hy2 - 1, m.blood); }
     c.ell(hx + 8.5, hy2 + 1.8, 2, 2.4, m.skin, { bias: 0.5 });                                                                                                                // nose
     c.poly([[hx + 0.5, hy2 + 5], [hx + 10, hy2 + 5], [hx + 9, hy2 + 8.5], [hx + 2, hy2 + 8.5]], m.dark, { tone: 0, edge: false });                                              // mouth
     for (let k = 0; k < 5; k++) c.px(hx + 1.5 + k * 1.7, hy2 + 5, m.teeth, 3);
     c.px(hx + 3, hy2 + 8, m.teeth, 3); c.px(hx + 7, hy2 + 8, m.teeth, 3);
+    for (const fx of [2.5, 8]) { c.px(hx + fx, hy2 + 7, m.teeth, 3); c.px(hx + fx, hy2 + 6, m.teeth, 3); }   // underbite fangs
+    c.px(hx - 1, hy2 + 3, m.blood); c.px(hx + 5, hy2 - 4.5, m.blood); c.px(hx + 4, hy2 + 9.5, m.blood);
   },
 };
 const PUDGE_POSES = poses({ gripX: 36, stand: { footF: [26, 42.5], footB: [12, 42.5] } });
@@ -180,12 +184,14 @@ const CM = {
   head(X) {
     const { c, m, hc } = X, hx = hc[0], hy2 = hc[1];
     c.ell(hx - 3.5, hy2 + 5, 7.4, 10.5, m.hair);                                                    // long hair
+    c.ell(hx - 1, hy2 - 0.5, 9.8, 10, m.fur);                                                        // white fur trim around the hood
     c.ell(hx - 1, hy2 - 0.5, 8.6, 8.8, m.cloak);                                                     // hood
     c.ell(hx + 1.5, hy2 + 0.5, 6.1, 6.9, m.skin);                                                    // face
     c.ell(hx + 0.5, hy2 - 3.4, 6.4, 3.4, m.hair);                                                    // fringe
     c.poly([[hx - 3, hy2 - 7], [hx + 2, hy2 - 9.5], [hx + 6, hy2 - 6], [hx + 7.5, hy2 - 2], [hx + 5, hy2 - 3], [hx - 1, hy2 - 4]], m.hair, { tone: 2.6, edge: false });
     c.poly([[hx - 6, hy2 - 6], [hx - 1, hy2 - 9.6], [hx + 5, hy2 - 9], [hx + 8.5, hy2 - 4]], m.cloak, { tone: 2.4, edge: false });   // hood rim over the hair
-    c.px(hx + 3, hy2 - 6, m.gem); c.px(hx + 3, hy2 - 5, m.gem); c.px(hx + 2, hy2 - 5.5, m.white);
+    c.px(hx + 3, hy2 - 7, m.gem); c.px(hx + 2, hy2 - 6, m.gem); c.px(hx + 3, hy2 - 6, m.white); c.px(hx + 4, hy2 - 6, m.gem); c.px(hx + 3, hy2 - 5, m.gem);   // forehead gem
+    c.poly([[hx + 6, hy2 - 1], [hx + 8.5, hy2 + 1], [hx + 9.5, hy2 + 10], [hx + 7, hy2 + 11], [hx + 6.2, hy2 + 5]], m.hair, { tone: 2.4 });   // front lock of hair
     c.px(hx + 3, hy2 - 0.5, m.eye); c.px(hx + 6, hy2 - 0.5, m.eye); c.px(hx + 4.5, hy2 + 3.8, m.lip); c.px(hx + 5.5, hy2 + 3.8, m.lip);
     c.px(hx + 7, hy2 + 1.5, m.skin, 1);
   },
@@ -196,8 +202,8 @@ const CM_POSES = poses({ gripX: 31, stand: { footF: [24, 43], footB: [15, 43], h
 const JUG = {
   sh: 10, armR: 4.2, legR: 4.4, handR: 2.9, bracer: 'wrap',
   mats: c => ({
-    skin: c.mat('skin', [198, 146, 106]), sleeve: c.mat('sleeve', [198, 146, 106]), leg: c.mat('leg', [118, 76, 44]), boot: c.mat('boot', [90, 60, 40]), wrap: c.mat('wrap', [222, 168, 70]),
-    hair: c.mat('hair', [222, 100, 32]), bone: c.mat('bone', [236, 228, 204]), red: c.mat('red', [196, 40, 36]), steel: c.mat('steel', [214, 220, 232]), gold: c.mat('gold', [230, 186, 72]),
+    skin: c.mat('skin', [190, 120, 86]), sleeve: c.mat('sleeve', [190, 120, 86]), leg: c.mat('leg', [118, 76, 44]), boot: c.mat('boot', [90, 60, 40]), wrap: c.mat('wrap', [222, 168, 70]),
+    hair: c.mat('hair', [222, 100, 32]), bone: c.mat('bone', [176, 150, 112]), red: c.mat('red', [196, 40, 36]), steel: c.mat('steel', [214, 220, 232]), gold: c.mat('gold', [230, 186, 72]),
     dark: c.mat('dark', [22, 14, 12], { flat: true }), glow: c.mat('glow', [255, 70, 50], { flat: true }), white: c.mat('white', [252, 250, 244], { flat: true }), leath: c.mat('leath', [96, 62, 44]),
   }),
   weapon(X) {   // katana
@@ -226,6 +232,7 @@ const JUG = {
     c.ell(hx - 4, hy2 + 3, 6.6, 8.6, m.hair);                                                       // hair behind the mask
     c.ell(hx + 0.5, hy2, 6.6, 7.6, m.bone);                                                         // mask
     c.poly([[hx + 1, hy2 - 4], [hx + 6.5, hy2 + 1.5], [hx + 4.5, hy2 + 8], [hx + 1, hy2 + 9.5]], m.bone, { tone: 3, g: [-1, -0.4] });   // long nose guard
+    c.px(hx - 3, hy2 - 6, m.gold, 3); c.px(hx + 4, hy2 - 6, m.gold, 3); c.px(hx - 4, hy2 + 2, m.gold, 3);   // rivets
     c.cap(hx - 3, hy2 - 3.5, hx + 5, hy2 - 2.5, 1, 1, m.dark, { edge: false, dither: false });
     c.px(hx + 1, hy2 - 1.2, m.glow); c.px(hx + 2, hy2 - 1.2, m.glow); c.px(hx + 4, hy2 - 1.2, m.glow); c.px(hx + 5, hy2 - 1.2, m.glow);
     c.cap(hx - 1, hy2 + 5.5, hx + 4, hy2 + 5.5, 0.6, 0.6, m.dark, { edge: false, dither: false });

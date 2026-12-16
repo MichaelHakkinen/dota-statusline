@@ -10,7 +10,7 @@ const lerp = (a, b, t) => a + (b - a) * t;
 // ======================================================= AXE =======================================================
 function drawAxe(P, alloc) {
   const c = new Canvas(), cx = 19, b = P.bob || 0, ln = P.lean || 0, hy = P.hipY || 30;
-  const skin = c.mat('skin', [188, 94, 66]), hair = c.mat('hair', [30, 26, 36]), steel = c.mat('steel', [152, 160, 178]), red = c.mat('red', [166, 34, 38]),
+  const skin = c.mat('skin', [188, 94, 66]), hair = c.mat('hair', [44, 38, 50]), steel = c.mat('steel', [152, 160, 178]), red = c.mat('red', [166, 34, 38]),
     leath = c.mat('leath', [98, 64, 44]), gold = c.mat('gold', [232, 182, 70]), wood = c.mat('wood', [126, 84, 50]), pants = c.mat('pants', [74, 46, 54]),
     chain = c.mat('chain', [122, 128, 144]), white = c.mat('white', [246, 242, 232], { flat: true }), dark = c.mat('dark', [18, 10, 12], { flat: true }),
     glow = c.mat('glow', [255, 96, 56], { flat: true });
@@ -75,10 +75,10 @@ function drawAxe(P, alloc) {
   c.ell(hc[0] - 3, hc[1] + 0.5, 7, 8, hair);
   c.ell(hc[0], hc[1], 6.9, 7.2, skin);
   c.ell(hc[0] + 1, hc[1] - 5.8, 7.4, 3, hair);                                                         // hair on top
-  c.poly([[hc[0] - 5, hc[1] + 1], [hc[0] + 7.5, hc[1] + 1], [hc[0] + 9, hc[1] + 5], [hc[0] + 5, hc[1] + 11.5], [hc[0] + 0.5, hc[1] + 10.5], [hc[0] - 2.5, hc[1] + 7.5]], hair, { tone: 2, g: [-1, -0.5], gk: 1.8 });   // beard
-  c.poly([[hc[0] + 0.5, hc[1] + 2.6], [hc[0] + 10, hc[1] + 2.4], [hc[0] + 10.5, hc[1] + 5], [hc[0] + 2, hc[1] + 4.8]], hair, { tone: 2.6 });   // moustache
+  c.poly([[hc[0] - 5.5, hc[1] - 1], [hc[0] - 1, hc[1] + 3], [hc[0] + 7, hc[1] + 4.5], [hc[0] + 8.5, hc[1] + 7], [hc[0] + 5, hc[1] + 12.5], [hc[0] + 0.5, hc[1] + 11.5], [hc[0] - 3, hc[1] + 8]], hair, { tone: 2, g: [-1, -0.5], gk: 1.8 });   // beard
+  c.poly([[hc[0] + 1, hc[1] + 3.6], [hc[0] + 9, hc[1] + 3.4], [hc[0] + 11, hc[1] + 6.5], [hc[0] + 5, hc[1] + 5.6], [hc[0] + 1.5, hc[1] + 5.4]], hair, { tone: 2.6 });   // moustache
   c.cap(hc[0] + 0.5, hc[1] - 3.4, hc[0] + 6.5, hc[1] - 2.2, 1.1, 1, dark, { edge: false, dither: false });                                   // brow
-  c.px(hc[0] + 3, hc[1] - 1.2, white); c.px(hc[0] + 4, hc[1] - 1.2, white); c.px(hc[0] + 5, hc[1] - 1.2, dark);
+  c.px(hc[0] + 2, hc[1] - 1, white); c.px(hc[0] + 3, hc[1] - 1, white); c.px(hc[0] + 4, hc[1] - 1, dark); c.px(hc[0] + 6, hc[1] - 1, white); c.px(hc[0] + 7, hc[1] - 1, dark);
   c.ell(hc[0] + 7, hc[1] + 0.8, 1.8, 2, skin, { bias: 0.5 });
   c.outline();
   return c.export(alloc);
