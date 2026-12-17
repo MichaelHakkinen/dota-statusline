@@ -345,6 +345,66 @@
     ]
   },
   {
+    "id": "antimage",
+    "name": "Anti-Mage",
+    "bolt": [
+      120,
+      190,
+      255
+    ],
+    "abilities": [
+      "Mana Break",
+      "Blink",
+      "Counterspell",
+      "Mana Void"
+    ]
+  },
+  {
+    "id": "mirana",
+    "name": "Mirana",
+    "bolt": [
+      255,
+      180,
+      80
+    ],
+    "abilities": [
+      "Starstorm",
+      "Sacred Arrow",
+      "Leap",
+      "Moonlight Shadow"
+    ]
+  },
+  {
+    "id": "sand_king",
+    "name": "Sand King",
+    "bolt": [
+      230,
+      190,
+      90
+    ],
+    "abilities": [
+      "Burrowstrike",
+      "Sand Storm",
+      "Caustic Finale",
+      "Epicenter"
+    ]
+  },
+  {
+    "id": "rattletrap",
+    "name": "Clockwerk",
+    "bolt": [
+      255,
+      200,
+      70
+    ],
+    "abilities": [
+      "Battery Assault",
+      "Power Cogs",
+      "Rocket Flare",
+      "Hookshot"
+    ]
+  },
+  {
     "id": "zuus",
     "name": "Zeus",
     "bolt": [

@@ -1120,6 +1120,143 @@ ABIL.dragon_knight = [
     } },
 ];
 
+
+// ---------------- batch 6: Anti-Mage, Mirana, Sand King, Clockwerk ----------------
+const STAR = [255, 244, 170], SANDC = [226, 188, 112], TOXY = [196, 232, 72], ELEC = [150, 230, 255];
+
+ABIL.antimage = [
+  { id: 'break', label: 'Mana Break',
+    mod(X, t) { X.c.mw = 0.18 * ph(t, -0.9, -0.6) * (1 - ph(t, -0.2, 0)); X.c.mc = BLUE; fadeV(X, WHITE, 0.5 * ph(t, 0, 0.04) * (1 - ph(t, 0.04, 0.3))); fadeV(X, BLUE, 0.4 * ph(t, 0.1, 0.2) * (1 - ph(t, 0.2, 0.9))); },
+    fx(X, t) {
+      const v = X.v;
+      flyBolt(X, t, BLUE);
+      if (t > 0 && t < 0.4) { line(v.cx - 12, v.top + 6, v.cx + 12, v.my + 4, WHITE, 1 - t / 0.4); burst(v.cx, v.my - 4, 4 + t * 50, 12, BLUE, WHITE, 1 - t / 0.4, 1001); }
+      if (t > 0.05 && t < 1.2) { const A = ph(t, 0.05, 0.2) * (1 - ph(t, 0.7, 1.2)); for (let i = 0; i < 9; i++) { const f = (t * 1.2 + rnd(i + 1010)) % 1; P(v.cx - 8 + rnd(i + 1020) * 16, v.my - 4 - f * 34, i & 1 ? BLUE : VIO, A * (1 - f)); } }
+    } },
+  { id: 'blink', label: 'Blink',
+    mod(X, t) { X.c.alpha = 1 - 0.8 * ph(t, -0.7, -0.5) * (1 - ph(t, -0.25, -0.1)); X.c.mw = 0.3 * ph(t, -0.7, -0.4) * (1 - ph(t, -0.15, 0)); X.c.mc = BLUE; fadeV(X, WHITE, 0.5 * ph(t, 0, 0.04) * (1 - ph(t, 0.04, 0.3))); },
+    fx(X, t) {
+      const c = X.c, v = X.v, D = X.dir;
+      if (t > -0.7 && t < -0.1) { const A = ph(t, -0.7, -0.55) * (1 - ph(t, -0.3, -0.1)); ring(c.cx, c.my, 12, 18, BLUE, WHITE, 0.8 * A); line(c.cx + D * 20, c.my, v.cx - D * 10, v.my - 4, BLUE, 0.6 * A); burst(v.cx - D * 10, v.my - 4, 5 + (t + 0.7) * 20, 10, LBLUE, WHITE, A, 1031); }
+      if (t > 0 && t < 0.35) { line(v.cx - 12, v.top + 4, v.cx + 12, v.my + 4, WHITE, 1 - t / 0.35); burst(v.cx, v.my - 4, 3 + t * 40, 10, BLUE, WHITE, 1 - t / 0.35, 1033); }
+    } },
+  { id: 'counter', label: 'Counterspell',
+    mod(X, t) { X.c.mw = 0.22 * ph(t, -0.9, -0.5) * (1 - ph(t, -0.1, 0.15)); X.c.mc = LBLUE; fadeV(X, VIO, 0.5 * ph(t, 0, 0.04) * (1 - ph(t, 0.04, 0.4))); },
+    fx(X, t) {
+      const c = X.c, v = X.v, A = ph(t, -0.9, -0.55) * (1 - ph(t, -0.1, 0.2));
+      if (A > 0.02) { ring(c.cx, c.my, 20, 26, BLUE, LBLUE, 0.9 * A); ring(c.cx, c.my, 16, 22, LBLUE, BLUE, 0.4 * A); for (let k = 0; k < 6; k++) { const an = t * 5 + k * 1.047; P(c.cx + Math.cos(an) * 20, c.my + Math.sin(an) * 26, WHITE, A); } glow(c.cx, c.my, 18, BLUE, 0.25 * A); }
+      if (t > -0.35 && t < 0.02) { const f = ph(t, -0.35, 0); bolt(Math.round(v.cx - X.dir * 24 + (c.cx - v.cx + X.dir * 24) * (1 - f)), 24, VIO, -X.dir); }
+      if (t > 0 && t < 0.45) { burst(v.cx, v.my - 4, 5 + t * 60, 16, VIO, WHITE, 1 - t / 0.45, 1041); ring(v.cx, v.my - 4, 4 + t * 50, 4 + t * 40, VIO, WHITE, 1 - t / 0.45); }
+    } },
+  { id: 'void', label: 'Mana Void',
+    mod(X, t) { X.c.mw = 0.3 * ph(t, -0.9, -0.4) * (1 - ph(t, -0.1, 0)); X.c.mc = BLUE; X.v.dy -= Math.round(5 * ph(t, 0, 0.1) * (1 - ph(t, 0.1, 0.5))); fadeV(X, WHITE, 0.7 * ph(t, 0, 0.04) * (1 - ph(t, 0.04, 0.4))); },
+    fx(X, t) {
+      const c = X.c, v = X.v, D = X.dir, A = ph(t, -0.9, -0.5) * (1 - ph(t, -0.1, 0.1));
+      if (A > 0.02) { glow(c.cx + D * 28, c.my - 8, 10 + Math.sin(t * 14) * 2, BLUE, 0.6 * A); motes(c.cx, c.my + 6, 12, 28, t, 7, BLUE, WHITE, A, 1051); }
+      if (t > -0.35 && t < 0) { const f = ph(t, -0.35, 0); for (let k = 0; k < 3; k++) ring(v.cx, v.my - 4, 30 * (1 - f) + 4 + k * 3, 34 * (1 - f) + 4 + k * 3, VIO, BLUE, 0.5 + 0.5 * f); }
+      if (t > 0 && t < 0.7) { const A2 = 1 - t / 0.7; wash(v.cx, 44, BLUE, 0.55 * A2); for (let k = 0; k < 3; k++) { const f = ph(t, k * 0.08, 0.5 + k * 0.08); if (f > 0 && f < 1) ring(v.cx, v.my - 4, 4 + f * 60, 4 + f * 52, k ? BLUE : WHITE, VIO, 0.9 * (1 - f)); } burst(v.cx, v.my - 4, 6 + t * 80, 24, BLUE, WHITE, A2, 1053); glow(v.cx, v.my - 4, 24 * A2, WHITE, 0.4 * A2); }
+    } },
+];
+
+ABIL.mirana = [
+  { id: 'star', label: 'Starstorm',
+    mod(X, t) { X.c.mw = 0.18 * ph(t, -0.9, -0.6) * (1 - ph(t, -0.2, 0)); X.c.mc = STAR; fadeV(X, STAR, 0.5 * ph(t, 0, 0.05) * (1 - ph(t, 0.05, 0.5))); },
+    fx(X, t) {
+      const c = X.c, v = X.v;
+      const A = ph(t, -0.9, -0.5) * (1 - ph(t, -0.1, 0.1)); if (A > 0.02) { glow(c.cx, c.top - 4, 10, STAR, 0.5 * A); for (let k = 0; k < 4; k++) P(c.cx - 12 + k * 8 + Math.sin(t * 8 + k) * 2, c.top - 10 - (k & 1) * 4, WHITE, A); }
+      for (let k = 0; k < 5; k++) { const t0 = -0.5 + k * 0.1, f = ph(t, t0, t0 + 0.4); if (f > 0 && f < 1) { const x = v.cx - 14 + k * 7, y = f * (v.my - 4); line(x - 4, y - 12, x, y, STAR, 0.8); P(x, y, WHITE, 1); } }
+      if (t > -0.1 && t < 0.5) { const A2 = 1 - Math.max(0, t) / 0.5; burst(v.cx, v.my - 4, 5 + Math.max(0, t) * 60, 18, STAR, WHITE, A2, 1061); wash(v.cx, 24, STAR, 0.3 * A2); }
+    } },
+  { id: 'arrow', label: 'Sacred Arrow',
+    mod(X, t) { X.c.mw = 0.15 * ph(t, -0.9, -0.5) * (1 - ph(t, -0.1, 0)); X.c.mc = SKY; X.v.dx += -X.dir * 6 * ph(t, 0, 0.12); fadeV(X, WHITE, 0.5 * ph(t, 0, 0.04) * (1 - ph(t, 0.04, 0.3))); },
+    fx(X, t) {
+      const v = X.v;
+      arrowTo(X, t, [160, 210, 255]);
+      if (t > 0 && t < 1.6) { const A = ph(t, 0, 0.1) * (1 - ph(t, 1.0, 1.6)); glow(v.cx, v.top - 6, 8, STAR, 0.5 * A); for (let k = 0; k < 3; k++) { const an = t * 7 + k * 2.09; P(v.cx + Math.cos(an) * 9, v.top - 6 + Math.sin(an) * 3, STAR, A); P(v.cx + Math.cos(an) * 9 + 1, v.top - 6 + Math.sin(an) * 3, WHITE, A); } }
+      if (t > 0 && t < 0.35) burst(v.cx, v.my - 4, 3 + t * 50, 10, SKY, WHITE, 1 - t / 0.35, 1071);
+    } },
+  { id: 'leap', label: 'Leap',
+    mod(X, t) { X.c.dy -= Math.round(16 * Math.sin(Math.PI * ph(t, -0.6, -0.04))); X.c.dx = (X.c.dx || 0) + 0; X.c.mw = 0.15 * ph(t, -0.6, -0.3) * (1 - ph(t, -0.1, 0)); X.c.mc = PW; fadeV(X, WHITE, 0.5 * ph(t, 0, 0.04) * (1 - ph(t, 0.04, 0.3))); X.v.dx += -X.dir * 5 * ph(t, 0, 0.12); },
+    fx(X, t) {
+      const c = X.c, v = X.v, D = X.dir;
+      if (t > -0.6 && t < -0.04) { const f = ph(t, -0.6, -0.05); for (let k = 1; k < 8; k++) { const ff = Math.max(0, f - k * 0.06); P(c.cx + D * ff * 24, c.my - 16 * Math.sin(Math.PI * ff), k & 1 ? PW : STAR, 0.7 - k * 0.08); } ring(c.cx, GY - 3, 8, 2, DUST, PW, 0.5); }
+      if (t > 0 && t < 0.35) { ring(v.cx - D * 6, GY - 3, 4 + t * 70, 3 + t * 12, DUST, PW, 1 - t / 0.35); burst(v.cx, v.my - 4, 4 + t * 50, 12, PW, WHITE, 1 - t / 0.35, 1081); line(v.cx - 10, v.top + 8, v.cx + 10, v.my + 4, WHITE, 1 - t / 0.35); }
+    } },
+  { id: 'shadow', label: 'Moonlight Shadow',
+    mod(X, t) { X.c.alpha = 1 - 0.4 * ph(t, -0.9, -0.6) * (1 - ph(t, -0.15, 0)); X.c.mw = 0.25 * ph(t, -0.9, -0.5) * (1 - ph(t, -0.1, 0)); X.c.mc = PW; fadeV(X, PW, 0.5 * ph(t, 0, 0.05) * (1 - ph(t, 0.05, 0.6))); X.v.dx += -X.dir * 4 * ph(t, 0, 0.14); },
+    fx(X, t) {
+      const c = X.c, v = X.v, A = ph(t, -0.9, -0.5) * (1 - ph(t, 0.3, 1.2));
+      if (A > 0.02) { wash(W / 2, W / 2, [12, 14, 44], 0.5 * A); glow(W - 24, 12, 14, PW, 0.7 * A); glow(W - 24, 12, 7, WHITE, 0.8 * A); for (let k = 0; k < 14; k++) P(rnd(k + 1090) * W, 3 + rnd(k + 1100) * 20, WHITE, A * (0.4 + 0.5 * Math.abs(Math.sin(t * 5 + k)))); ring(c.cx, c.my, 18, 24, PW, PUR, 0.5 * A); }
+      flyBolt(X, t, PW);
+      if (t > 0 && t < 0.45) { burst(v.cx, v.my - 4, 4 + t * 60, 16, PW, WHITE, 1 - t / 0.45, 1111); wash(v.cx, 26, PW, 0.35 * (1 - t / 0.45)); }
+    } },
+];
+
+ABIL.sand_king = [
+  { id: 'burrow', label: 'Burrowstrike',
+    mod(X, t) { X.c.dy += Math.round(10 * ph(t, -0.8, -0.6) * (1 - ph(t, -0.1, 0))); X.c.alpha = 1 - 0.7 * ph(t, -0.8, -0.6) * (1 - ph(t, -0.15, -0.05)); X.v.dy -= Math.round(12 * ph(t, 0, 0.12) * (1 - ph(t, 0.12, 0.5))); fadeV(X, WHITE, 0.4 * ph(t, 0, 0.04) * (1 - ph(t, 0.04, 0.3))); },
+    fx(X, t) {
+      const c = X.c, v = X.v, D = X.dir;
+      if (t > -0.8 && t < 0.2) { const f = ph(t, -0.7, -0.05), x = c.cx + D * 20 + (v.cx - c.cx - D * 20) * f; for (let i = 0; i < 12 * f; i++) { const xx = c.cx + D * (20 + i * 5) ; if (Math.abs(xx - x) < 40) { P(xx, GY - 3 - (i % 3), SANDC, 0.8); P(xx + 1, GY - 4 - (i % 2), BRN, 0.7); } } burst(x, GY - 5, 4 + f * 10, 8, SANDC, BRN, 1 - ph(t, -0.1, 0.2), 1121); }
+      if (t > 0 && t < 0.55) { const A = 1 - t / 0.55; burst(v.cx, GY - 8, 6 + t * 70, 22, SANDC, BRN, A, 1123); ring(v.cx, GY - 3, 4 + t * 60, 3 + t * 12, DUST, SANDC, A); for (let k = -2; k <= 2; k++) line(v.cx + k * 4, GY - 3, v.cx + k * 4, GY - 3 - 14 * ph(t, 0, 0.12) * A, SANDC, A); }
+    } },
+  { id: 'storm', label: 'Sand Storm',
+    mod(X, t) { X.c.alpha = 1 - 0.55 * ph(t, -0.9, -0.6) * (1 - ph(t, -0.15, 0)); X.c.mw = 0.2 * ph(t, -0.9, -0.5) * (1 - ph(t, -0.1, 0)); X.c.mc = SANDC; fadeV(X, SANDC, 0.4 * ph(t, 0, 0.05) * (1 - ph(t, 0.05, 0.5))); },
+    fx(X, t) {
+      const c = X.c, v = X.v, A = ph(t, -0.9, -0.55) * (1 - ph(t, -0.1, 0.1));
+      if (A > 0.02) { wash(c.cx, 34, SANDC, 0.3 * A); for (let i = 0; i < 22; i++) { const an = t * 6 + i * 0.7, r = 10 + (i % 5) * 5; P(c.cx + Math.cos(an) * r, c.my + Math.sin(an) * r * 0.8 - 4, i & 1 ? SANDC : BRN, A * 0.9); } ring(c.cx, GY - 3, 22, 4, DUST, SANDC, 0.5 * A); }
+      flyBolt(X, t, SANDC);
+      if (t > 0 && t < 0.4) { burst(v.cx, v.my - 4, 4 + t * 60, 16, SANDC, DUST, 1 - t / 0.4, 1131); wash(v.cx, 22, SANDC, 0.4 * (1 - t / 0.4)); }
+    } },
+  { id: 'caustic', label: 'Caustic Finale',
+    mod(X, t) { X.c.mw = 0.2 * ph(t, -0.9, -0.5) * (1 - ph(t, -0.1, 0)); X.c.mc = TOXY; fadeV(X, TOXY, 0.45 * ph(t, 0.0, 0.1) * (1 - ph(t, 0.1, 1.0))); fadeV(X, WHITE, 0.45 * ph(t, 0, 0.04) * (1 - ph(t, 0.04, 0.2))); },
+    fx(X, t) {
+      const v = X.v;
+      lobTo(X, t, TOXY, 4, 24);
+      if (t > 0 && t < 1.3) { const A = ph(t, 0, 0.1) * (1 - ph(t, 0.8, 1.3)); for (let i = 0; i < 10; i++) { const f = (t * 1.1 + rnd(i + 1140)) % 1, x = v.cx - 9 + rnd(i + 1150) * 18, y = v.my + 4 - f * 40; P(x, y, i & 1 ? TOXY : LGRN, A * (1 - f)); if (i % 3 == 0) P(x + 1, y, WHITE, A * (1 - f) * 0.6); } ring(v.cx, GY - 3, 14, 3, TOXY, GRN, 0.6 * A); }
+      if (t > 0 && t < 0.4) burst(v.cx, v.my - 4, 4 + t * 60, 16, TOXY, WHITE, 1 - t / 0.4, 1161);
+    } },
+  { id: 'epicenter', label: 'Epicenter',
+    mod(X, t) { X.c.mw = 0.28 * ph(t, -0.9, -0.5) * (1 - ph(t, -0.1, 0)); X.c.mc = SANDC; X.v.dy -= Math.round(4 * Math.abs(Math.sin(t * 22)) * ph(t, 0, 0.1) * (1 - ph(t, 0.1, 0.8))); fadeV(X, WHITE, 0.6 * ph(t, 0, 0.04) * (1 - ph(t, 0.04, 0.35))); },
+    fx(X, t) {
+      const c = X.c, v = X.v, D = X.dir;
+      if (t > -0.9 && t < 0.05) { for (let k = 0; k < 4; k++) { const f = ph(t, -0.9 + k * 0.2, -0.3 + k * 0.1); if (f > 0 && f < 1) ring(c.cx, GY - 3, 6 + f * 40, 2 + f * 7, DUST, SANDC, 0.9 * (1 - f)); } if (t > -0.5) groundCrack(c.cx + D * 10, v.cx, ph(t, -0.5, 0), [60, 36, 20], SANDC, 1); }
+      if (t > 0 && t < 0.8) { const A = 1 - t / 0.8; for (let k = 0; k < 3; k++) { const f = ph(t, k * 0.1, 0.6 + k * 0.1); if (f > 0 && f < 1) ring(v.cx, GY - 3, 4 + f * 70, 3 + f * 16, SANDC, WHITE, 0.9 * (1 - f)); } wash(v.cx, 50, SANDC, 0.5 * A); burst(v.cx, GY - 8, 6 + t * 70, 22, SANDC, BRN, A, 1171); }
+    } },
+];
+
+ABIL.rattletrap = [
+  { id: 'battery', label: 'Battery Assault',
+    mod(X, t) { X.c.mw = 0.2 * ph(t, -0.9, -0.5) * (1 - ph(t, -0.1, 0.3)); X.c.mc = ELEC; fadeV(X, ELEC, 0.4 * ph(t, 0, 0.04) * (1 - ph(t, 0.04, 0.3))); X.v.dx += Math.round(2 * Math.sin(t * 40)) * ph(t, 0, 0.1) * (1 - ph(t, 0.1, 0.6)); },
+    fx(X, t) {
+      const c = X.c, v = X.v, D = X.dir, A = ph(t, -0.9, -0.5) * (1 - ph(t, 0.2, 0.5));
+      if (A > 0.02) { for (let k = 0; k < 4; k++) { const an = t * 9 + k * 1.57; zig(c.cx + Math.cos(an) * 10, c.my + Math.sin(an) * 12, c.cx + Math.cos(an) * 20, c.my + Math.sin(an) * 22, k & 1 ? ELEC : GOLD, 0.8 * A, Math.floor(t * 20) + 1181 + k); } glow(c.cx, c.my, 14, ELEC, 0.3 * A); }
+      if (t > -0.3 && t < 0.6) for (let k = 0; k < 3; k++) { const tk = ((t + 0.3 - k * 0.12) % 0.36); if (tk > 0 && tk < 0.24) zig(c.cx + D * 24, c.my - 6, v.cx, v.my - 6 + k * 3, k & 1 ? GOLD : ELEC, 0.9, Math.floor(t * 30) + 1191 + k); }
+      if (t > 0 && t < 0.6) burst(v.cx, v.my - 4, 4 + t * 50, 14, ELEC, GOLD, 1 - t / 0.6, 1195);
+    } },
+  { id: 'cogs', label: 'Power Cogs',
+    mod(X, t) { X.c.mw = 0.18 * ph(t, -0.9, -0.5) * (1 - ph(t, -0.1, 0)); X.c.mc = GOLD; X.v.dx += -X.dir * 5 * ph(t, 0, 0.1) * (1 - ph(t, 0.1, 0.4)); fadeV(X, GOLD, 0.4 * ph(t, 0, 0.04) * (1 - ph(t, 0.04, 0.4))); },
+    fx(X, t) {
+      const c = X.c, v = X.v;
+      if (t > -0.8 && t < 1.1) { const A = ph(t, -0.8, -0.4) * (1 - ph(t, 0.7, 1.1)), rr = 30 * ph(t, -0.8, -0.3) + 6 * (1 - ph(t, -0.8, -0.3)); for (let k = 0; k < 8; k++) { const an = t * 2 + k * 0.785, x = v.cx + Math.cos(an) * rr, y = v.my - 4 + Math.sin(an) * rr * 0.8; glow(x, y, 8, GOLD, 0.3 * A); ring(x, y, 4, 4, GOLD, GOLD, A); ring(x, y, 2, 2, STEEL, GOLD, 0.8 * A); for (let q = 0; q < 8; q++) { const a2 = t * 5 + q * 0.785; line(x + Math.cos(a2) * 4, y + Math.sin(a2) * 4, x + Math.cos(a2) * 6.5, y + Math.sin(a2) * 6.5, GOLD, A); } P(x, y, WHITE, A); } }
+      if (t > -0.3 && t < 0.4) zig(c.cx + X.dir * 24, c.my - 4, v.cx, v.my - 4, ELEC, 0.7 * ph(t, -0.3, -0.1) * (1 - ph(t, 0.1, 0.4)), Math.floor(t * 24) + 1201);
+      if (t > 0 && t < 0.35) burst(v.cx, v.my - 4, 3 + t * 50, 12, GOLD, WHITE, 1 - t / 0.35, 1205);
+    } },
+  { id: 'flare', label: 'Rocket Flare',
+    mod(X, t) { X.c.mw = 0.12 * ph(t, -0.9, -0.5) * (1 - ph(t, -0.2, 0)); X.c.mc = ORG; X.v.dx += -X.dir * 6 * ph(t, 0, 0.14); fadeV(X, WHITE, 0.55 * ph(t, 0, 0.04) * (1 - ph(t, 0.04, 0.25))); },
+    fx(X, t) {
+      const c = X.c, v = X.v, D = X.dir;
+      if (t > -0.55 && t < -0.02) { const f = ph(t, -0.55, -0.03), x = c.cx + D * 28 + (v.cx - c.cx - D * 28) * f, y = 26 + (v.my - 6 - 26) * f; line(x - D * 8, y - (y - 26) * 0.12, x, y, ORG, 1); P(x + D, y, WHITE, 1); for (let k = 1; k < 10; k++) { const a2 = 0.7 - k * 0.07; P(x - D * k * 2, y - (y - 26) * 0.02 * k + (k & 1), k < 4 ? ORG : DUST, a2); } glow(x, y, 5, ORG, 0.5); }
+      if (t > 0 && t < 0.6) { const A = 1 - t / 0.6; glow(v.cx, v.my - 6, 26 * A, ORG, 0.5 * A); glow(v.cx, v.my - 6, 12 * A, WHITE, 0.6 * A); ring(v.cx, v.my - 6, 4 + t * 50, 4 + t * 44, ORG, RED, A); burst(v.cx, v.my - 6, 5 + t * 70, 22, ORG, WHITE, A, 1211); wash(v.cx, 28, ORG, 0.4 * A); }
+    } },
+  { id: 'hookshot', label: 'Hookshot',
+    mod(X, t) { X.c.mw = 0.18 * ph(t, -0.9, -0.5) * (1 - ph(t, -0.1, 0)); X.c.mc = GOLD; X.v.dx += X.dir * -14 * ph(t, 0.05, 0.3) * (1 - ph(t, 0.3, 0.6)); fadeV(X, WHITE, 0.6 * ph(t, 0, 0.04) * (1 - ph(t, 0.04, 0.3))); },
+    fx(X, t) {
+      const c = X.c, v = X.v, D = X.dir;
+      if (t > -0.7 && t < 0.4) { const f = t < 0 ? ph(t, -0.7, -0.02) : 1, x0 = c.cx + D * 24, x1 = x0 + (v.cx + v.dx - x0) * f, A = 1 - ph(t, 0.2, 0.4); line(x0, 29, x1, 29, STEEL, A); line(x0, 30, x1, 30, WHITE, A); line(x0, 31, x1, 31, STEEL, A); for (let i = 0; i < Math.abs(x1 - x0); i += 4) { const x = x0 + D * i; P(x, 28, GOLD, 0.9 * A); P(x, 32, GOLD, 0.9 * A); P(x + D, 27 + (i & 4 ? 0 : 6), GOLD, 0.5 * A); } for (let k = -4; k <= 4; k++) { P(x1 + D * (4 - Math.abs(k)), 30 + k * 2, GOLD, A); P(x1 + D * (5 - Math.abs(k)), 30 + k * 2, WHITE, A * 0.6); } glow(x1, 30, 7, GOLD, 0.4 * A); }
+      if (t > 0 && t < 0.45) { burst(v.cx, v.my - 4, 4 + t * 60, 16, GOLD, WHITE, 1 - t / 0.45, 1221); ring(v.cx, v.my - 4, 4 + t * 40, 4 + t * 30, GOLD, WHITE, 1 - t / 0.45); wash(v.cx, 20, GOLD, 0.3 * (1 - t / 0.45)); }
+    } },
+];
 function blinkFx(cx, cy, s) {                                 // Blink Dagger flash at one end of the jump, s 0..1
   if (s <= 0 || s >= 1) return; const a = 1 - s;
   glow(cx, cy, 22, ICEW, 0.9 * a); ring(cx, cy, 4 + 26 * s, 3 + 20 * s, ICE, ICEW, a);
