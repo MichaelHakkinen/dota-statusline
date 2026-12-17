@@ -97,20 +97,20 @@ Exit: measured CPU early, and the engine reworked until it was close to the budg
 ## Phase 4: Axe - PARTIAL
 
 - 4.1 Frames: walk (two), idle, attack (two), death (two). Done, 48 px.
-- 4.2 Abilities, one set of frames and effects each: Berserker's Call, Battle Hunger, Counter Helix, Culling Blade. NOT BUILT.
+- 4.2 Abilities: Berserker's Call, Battle Hunger, Counter Helix, Culling Blade. DONE (`ABIL.axe` in `src/pane.js`).
 - 4.3 Verify each ability against the real game for color, shape, and timing. Open.
 
 ## Phase 5: Necrophos - PARTIAL
 
 - 5.1 Frames: as for Axe. Done. The sprite folder is `sprites/necrolyte` (the game's internal name).
-- 5.2 Abilities: Death Pulse, Ghost Shroud, Heartstopper Aura, Reaper's Scythe. NOT BUILT.
+- 5.2 Abilities: Death Pulse, Ghost Shroud, Heartstopper Aura, Reaper's Scythe. DONE (`ABIL.necrolyte`).
 - 5.3 Verify against references. Open.
 
 ## Phase 6: kill chain and Claude reactions - PARTIAL
 
-- 6.1 Kill chain sequencer: done for two heroes alternating with a basic strike and a coloured bolt. Cycling through every ability is open.
+- 6.1 Kill chain sequencer: done for two heroes alternating with a basic strike and a coloured bolt. Done for the twelve-hero roster (`sprites/roster.json`): each killer finishes the walker with one of its four abilities, and Blink Dagger and Eul's Scepter appear on some cycles.
 - 6.2 Hook writer `src/hook.js`: UserPromptSubmit and PostToolUse give working, PreToolUse gives tool, PermissionRequest and Notification(permission_prompt) give permission, Stop gives idle. Done. Extra states from camel (finished, error, rate limit) are not built.
-- 6.3 Scene behavior per state: working advances the chain, tool adds sparks (the hero does not yet cast an ability), permission freezes the chain with a blinking "?" bubble, idle plays the in-place skirmish. Done apart from the ability casting.
+- 6.3 Scene behavior per state: working advances the chain, tool adds sparks (the hero does not yet cast an ability), permission freezes the chain with a blinking "?" bubble, idle plays the in-place skirmish. Done, including ability casting while a tool runs.
 
 ## Phase 7: install and measure - PARTIAL
 
@@ -124,10 +124,14 @@ Exit: measured CPU early, and the engine reworked until it was close to the budg
 - 8.1 Write the batch recipe: how to add a hero (reference portraits for colour, pose numbers in `gen/heroes.js`, palette, frames, abilities, verify) and the per-hero checklist.
 - 8.2 Propose the first batch of about 10 heroes, with Blink Dagger and Eul's Scepter, and ask the owner to approve the list.
 
+## Status 2026-12-17
+
+Abilities for all twelve heroes and Blink Dagger and Eul's Scepter are built and every effect has been viewed as rendered frames. Heroes added: Pudge, Sven, Crystal Maiden, Juggernaut, Lina, Sniper (batch 1), Drow Ranger, Earthshaker, Phantom Assassin, Zeus (batch 2). The batch recipe (phase 8.1) is: add a spec to `gen/heroes_batch1.js` (materials, weapon, body, head), a `poses()` line and a `build()` call, add a roster entry, add `ABIL.<id>` in `src/pane.js`, render frames with `gen/sheet.js`, then run `bin\updator.exe update`.
+
 ## Next steps (owner's order)
 
-1. Ability and item effects, hand-drawn: Blink Dagger, Eul's Scepter, every hero's abilities.
-2. Heroes in batches of about 10.
+1. More heroes in batches; polish weak faces and thin effects.
+2. (done) ability and item effects.
 3. CLI statusline mode, `refreshInterval` of 3 s or more.
 4. Camel-style extra states.
 

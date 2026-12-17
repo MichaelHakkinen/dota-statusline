@@ -130,6 +130,33 @@ Statusline mode, when built, must use `refreshInterval` of 3 s or more; a proces
 - It refuses to touch a `settings.json` it cannot parse as a JSON object.
 - It warns if `node` is not on PATH. It does not set a `statusLine` (statusline mode is not built).
 
+## Roster and status (2026-12-17)
+
+Twelve heroes, in kill-chain order (each killer becomes the next walker). Each has idle, two walk, two attack and two death frames at 48 px, and a four-ability kit in `src/pane.js` (`ABIL.<id>`). `sprites/roster.json` lists them and is the source of truth for chain order; `gen/heroes.js` (Axe, Necrophos) and `gen/heroes_batch1.js` (the rest) draw them.
+
+| # | Hero (folder) | Abilities |
+|---|---|---|
+| 1 | Axe (`axe`) | Berserker's Call, Battle Hunger, Counter Helix, Culling Blade |
+| 2 | Necrophos (`necrolyte`) | Death Pulse, Ghost Shroud, Heartstopper Aura, Reaper's Scythe |
+| 3 | Pudge (`pudge`) | Meat Hook, Rot, Flesh Heap, Dismember |
+| 4 | Sven (`sven`) | Storm Hammer, Great Cleave, Warcry, God's Strength |
+| 5 | Crystal Maiden (`crystal_maiden`) | Crystal Nova, Frostbite, Arcane Aura, Freezing Field |
+| 6 | Juggernaut (`juggernaut`) | Blade Fury, Healing Ward, Blade Dance, Omnislash |
+| 7 | Lina (`lina`) | Dragon Slave, Light Strike Array, Fiery Soul, Laguna Blade |
+| 8 | Sniper (`sniper`) | Shrapnel, Headshot, Take Aim, Assassinate |
+| 9 | Drow Ranger (`drow_ranger`) | Frost Arrows, Gust, Multishot, Marksmanship |
+| 10 | Earthshaker (`earthshaker`) | Fissure, Enchant Totem, Aftershock, Echo Slam |
+| 11 | Phantom Assassin (`phantom_assassin`) | Stifling Dagger, Phantom Strike, Blur, Coup de Grace |
+| 12 | Zeus (`zuus`) | Arc Lightning, Lightning Bolt, Heavenly Jump, Thundergod's Wrath |
+
+Items: Blink Dagger and Eul's Scepter appear on some cycles. A cycle picks the killer's ability as `floor(k / N) % 4`, so every ability shows over N x 4 cycles (16 s each).
+
+Art method: sprites are drawn from pose numbers by `gen/rig.js` (shaded ellipses, capsules and polygons, 5-shade ramps). Valve portraits, fetched into the gitignored `assets-src/`, are colour and gear reference only. A hero may use at most 62 distinct colours across all frames (the palette letter pool); flat materials count as one colour each.
+
+Measured CPU with 12 heroes (130 columns, whole PC, runs vary by about 40%): working 0.16 to 0.23%, tool about 0.24%, permission about 0.13%, idle about 0.29%. Idle is above the earlier 0.13% because idle heroes now cast abilities at each other; the owner's accepted level is about 0.22% while working.
+
+Known weak spots: faces are a few pixels; Dismember, Laguna Blade and Shrapnel effects are thin; Omnislash's teleport reads weakly; Earthshaker's head blends into the body.
+
 ## Builder-check answers
 
 - The statusline at a few seconds per frame would look jumpy. That is accepted. The pane is the smooth view.
@@ -140,7 +167,7 @@ Statusline mode, when built, must use `refreshInterval` of 3 s or more; a proces
 ## Next steps (owner's order)
 
 1. Ability and item effects: Blink Dagger, Eul's Scepter, and every hero's abilities hand-drawn. For Axe and Necrophos that means base abilities and the ultimate as of the current patch (Axe: Berserker's Call, Battle Hunger, Counter Helix, Culling Blade; Necrophos: Death Pulse, Ghost Shroud, Heartstopper Aura, Reaper's Scythe). Aghanim's Scepter, Shard and talents come in later batches.
-2. Heroes in batches of about 10.
+2. Heroes in batches (batches 1 and 2 done: twelve heroes; about 113 to go).
 3. A CLI statusline mode with `refreshInterval` of 3 s or more, sharing the pane's engine.
 4. Camel-style extra states (finished, error, rate limit).
 
