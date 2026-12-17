@@ -165,6 +165,66 @@
     ]
   },
   {
+    "id": "tidehunter",
+    "name": "Tidehunter",
+    "bolt": [
+      60,
+      200,
+      170
+    ],
+    "abilities": [
+      "Gush",
+      "Kraken Shell",
+      "Anchor Smash",
+      "Ravage"
+    ]
+  },
+  {
+    "id": "bristleback",
+    "name": "Bristleback",
+    "bolt": [
+      236,
+      196,
+      64
+    ],
+    "abilities": [
+      "Viscous Nasal Goo",
+      "Quill Spray",
+      "Bristleback",
+      "Warpath"
+    ]
+  },
+  {
+    "id": "luna",
+    "name": "Luna",
+    "bolt": [
+      140,
+      150,
+      255
+    ],
+    "abilities": [
+      "Lucent Beam",
+      "Moon Glaive",
+      "Lunar Blessing",
+      "Eclipse"
+    ]
+  },
+  {
+    "id": "rubick",
+    "name": "Rubick",
+    "bolt": [
+      150,
+      255,
+      60
+    ],
+    "abilities": [
+      "Telekinesis",
+      "Fade Bolt",
+      "Arcane Supremacy",
+      "Spell Steal"
+    ]
+  },
+  {
     "id": "zuus",
     "name": "Zeus",
     "bolt": [
