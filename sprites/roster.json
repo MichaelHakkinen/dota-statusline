@@ -225,6 +225,66 @@
     ]
   },
   {
+    "id": "kunkka",
+    "name": "Kunkka",
+    "bolt": [
+      90,
+      170,
+      230
+    ],
+    "abilities": [
+      "Torrent",
+      "Tidebringer",
+      "X Marks the Spot",
+      "Ghostship"
+    ]
+  },
+  {
+    "id": "windrunner",
+    "name": "Windranger",
+    "bolt": [
+      160,
+      220,
+      90
+    ],
+    "abilities": [
+      "Shackleshot",
+      "Powershot",
+      "Windrun",
+      "Focus Fire"
+    ]
+  },
+  {
+    "id": "ogre_magi",
+    "name": "Ogre Magi",
+    "bolt": [
+      255,
+      130,
+      60
+    ],
+    "abilities": [
+      "Fireblast",
+      "Ignite",
+      "Bloodlust",
+      "Multicast"
+    ]
+  },
+  {
+    "id": "nevermore",
+    "name": "Shadow Fiend",
+    "bolt": [
+      255,
+      70,
+      50
+    ],
+    "abilities": [
+      "Shadowraze",
+      "Necromastery",
+      "Presence of the Dark Lord",
+      "Requiem of Souls"
+    ]
+  },
+  {
     "id": "zuus",
     "name": "Zeus",
     "bolt": [

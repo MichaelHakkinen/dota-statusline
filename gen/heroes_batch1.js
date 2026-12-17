@@ -628,6 +628,158 @@ const RUB = {
 };
 const RUB_POSES = poses({ gripX: 33, wIdle: 0.06 });
 
+// ================================================ KUNKKA ================================================
+const KUNK = {
+  sh: 8.6, armR: 4, legR: 4.2, footR: 5, handR: 2.8, bracer: 'gold',
+  mats: c => ({
+    skin: c.mat('skin', [212, 162, 128]), sleeve: c.mat('sleeve', [34, 92, 168]), coatD: c.mat('coatD', [22, 58, 120]), gold: c.mat('gold', [236, 198, 86]), hair: c.mat('hair', [110, 98, 94]),
+    hairL: c.mat('hairL', [170, 158, 152]), leg: c.mat('leg', [64, 52, 46]), boot: c.mat('boot', [44, 32, 28]), steel: c.mat('steel', [206, 216, 230]), shirt: c.mat('shirt', [228, 224, 208]),
+    eye: c.mat('eye', [250, 250, 240], { flat: true }), dark: c.mat('dark', [26, 18, 18], { flat: true }),
+  }),
+  weapon(X) {   // Tidebringer, a heavy sabre
+    const { c, m, gx, gy, A } = X, h = xf([[0, 7], [0, -2]], gx, gy, A);
+    c.cap(h[0][0], h[0][1], h[1][0], h[1][1], 1.5, 1.5, m.boot, { edge: false });
+    const gd = xf([[-4, -3], [4, -3]], gx, gy, A); c.cap(gd[0][0], gd[0][1], gd[1][0], gd[1][1], 1.2, 1.2, m.gold, { edge: false });
+    c.poly(xf([[-2, -4], [2.2, -4], [3.4, -22], [1, -32], [-2, -22]], gx, gy, A), m.steel, { tone: 2.7, g: [1, -0.3] });
+  },
+  backSkirt(X) { const { c, m, cx, hy } = X; c.poly([[cx - 8, 13 + X.b], [cx + 4, 13 + X.b], [cx + 3, hy + 13], [cx - 9, hy + 15], [cx - 14, hy + 8]], m.coatD, { tone: 1.6, edge: false }); },
+  body(X) {
+    const { c, m, cx, b, ln, hy } = X;
+    c.ell(cx + ln * 0.5, 27 + b * 0.5, 6.6, 6, m.sleeve);
+    c.ell(cx + ln, 20 + b, 8.8, 8.8, m.sleeve);
+    c.poly([[cx - 2 + ln, 13 + b], [cx + 5 + ln, 13 + b], [cx + 3 + ln, 28 + b], [cx - 1 + ln, 28 + b]], m.shirt, { tone: 2.6, edge: false });       // open shirt
+    c.poly([[cx + 5 + ln, 14 + b], [cx + 7 + ln, 14 + b], [cx + 6 + ln, hy + 11], [cx + 4 + ln, hy + 11]], m.gold, { tone: 2.4, edge: false });       // gold trim
+    c.poly([[cx - 8, hy], [cx + 9, hy], [cx + 9, hy + 2.4], [cx - 8, hy + 2.4]], m.coatD, { tone: 2 });
+    c.poly([[cx - 8, hy + 2.4], [cx + 10, hy + 2.4], [cx + 12, hy + 13], [cx + 2, hy + 15], [cx - 9, hy + 12]], m.sleeve, { tone: 2, g: [-0.6, -0.8] });   // coat skirt
+    c.poly([[cx - 8, hy + 12], [cx + 12, hy + 12.8], [cx + 12, hy + 14], [cx + 2, hy + 15.6], [cx - 9, hy + 13.4]], m.gold, { tone: 2.4, edge: false });
+  },
+  head(X) {
+    const { c, m, hc } = X, hx = hc[0], hy2 = hc[1];
+    c.poly([[hx - 6, hy2 - 3], [hx - 12, hy2 - 9], [hx - 8, hy2 + 1], [hx - 11, hy2 + 8], [hx - 5, hy2 + 5]], m.hair, { tone: 2.2 });   // swept side hair
+    c.ell(hx + 1, hy2 + 0.5, 6.2, 7.2, m.skin);                                                                                         // face
+    c.poly([[hx - 4, hy2 - 6], [hx + 4, hy2 - 8], [hx + 8, hy2 - 3], [hx + 3, hy2 - 5]], m.hairL, { tone: 2.6, edge: false });           // grey temple
+    c.poly([[hx - 3, hy2 + 3], [hx + 9, hy2 + 3.5], [hx + 8, hy2 + 12], [hx + 3, hy2 + 17], [hx - 2, hy2 + 11]], m.hair, { tone: 2.2, g: [-0.4, -1], gk: 1.6 });   // beard
+    c.poly([[hx + 1, hy2 + 3], [hx + 10, hy2 + 2.6], [hx + 10, hy2 + 4.6], [hx + 2, hy2 + 5]], m.hairL, { tone: 2.5, edge: false });     // moustache
+    c.cap(hx + 1, hy2 - 3, hx + 7, hy2 - 3.6, 0.9, 1, m.hair, { edge: false, dither: false });
+    c.px(hx + 3, hy2 - 1.4, m.eye); c.px(hx + 4, hy2 - 1.4, m.dark); c.px(hx + 6, hy2 - 1.4, m.eye); c.px(hx + 7, hy2 - 1.4, m.dark);
+    c.ell(hx + 8, hy2 + 1, 1.8, 2.1, m.skin, { bias: 0.5 });
+  },
+};
+const KUNK_POSES = poses({ gripX: 34, wIdle: 0.08, hitA: 1.5 });
+
+// ================================================ WINDRANGER ================================================
+const WR = {
+  sh: 6.6, armR: 3, legR: 3.4, footR: 4.3, handR: 2.3, bracer: 'cloakD',
+  mats: c => ({
+    skin: c.mat('skin', [238, 198, 160]), sleeve: c.mat('sleeve', [86, 150, 82]), leg: c.mat('leg', [110, 80, 54]), boot: c.mat('boot', [66, 48, 34]), cloak: c.mat('cloak', [54, 116, 68]),
+    cloakD: c.mat('cloakD', [30, 72, 48]), hair: c.mat('hair', [224, 96, 44]), hairL: c.mat('hairL', [250, 150, 72]), feather: c.mat('feather', [238, 208, 72]), wood: c.mat('wood', [132, 94, 60]),
+    string: c.mat('string', [230, 226, 200], { flat: true }), eye: c.mat('eye', [160, 206, 60], { flat: true }), lip: c.mat('lip', [196, 90, 90], { flat: true }), dark: c.mat('dark', [20, 28, 18], { flat: true }),
+  }),
+  weapon(X) {   // longbow
+    const { c, m, gx, gy, A } = X, top = xf([[0, -22]], gx, gy, A)[0], bot = xf([[0, 18]], gx, gy, A)[0], mid = xf([[-7, -2]], gx, gy, A)[0];
+    c.cap(top[0], top[1], mid[0], mid[1], 1.2, 1.5, m.wood, { edge: false }); c.cap(mid[0], mid[1], bot[0], bot[1], 1.5, 1.2, m.wood, { edge: false });
+    c.cap(top[0], top[1], bot[0], bot[1], 0.35, 0.35, m.string, { edge: false, dither: false });
+  },
+  back(X) {   // quiver with yellow-feathered arrows
+    const { c, m, cx, b, ln } = X;
+    c.poly([[cx - 7 + ln, 12 + b], [cx - 11 + ln, 10 + b], [cx - 4 + ln, 28 + b], [cx - 1 + ln, 25 + b]], m.wood, { tone: 1.6 });
+    for (const k of [0, 1, 2, 3]) { c.px(cx - 9 + ln + k * 0.8, 8 + b - k * 0.4, m.feather); c.px(cx - 9 + ln + k * 0.8, 7 + b - k * 0.4, m.feather); }
+  },
+  backSkirt(X) { const { c, m, cx, hy } = X; c.poly([[cx - 6, hy], [cx + 3, hy], [cx + 1, hy + 11], [cx - 6, hy + 12], [cx - 11, hy + 7]], m.cloakD, { tone: 1.5, edge: false }); },
+  body(X) {
+    const { c, m, cx, b, ln, hy } = X;
+    c.ell(cx + ln * 0.5, 27 + b * 0.5, 5.6, 5.4, m.sleeve);
+    c.ell(cx + ln, 20 + b, 6.8, 7.8, m.sleeve);
+    c.poly([[cx - 6, hy], [cx + 7, hy], [cx + 7, hy + 2.4], [cx - 6, hy + 2.4]], m.wood, { tone: 2, edge: false });
+    c.poly([[cx - 6, hy + 2.4], [cx + 8, hy + 2.4], [cx + 9, hy + 9], [cx + 1, hy + 11], [cx - 7, hy + 8]], m.cloak, { tone: 2, g: [-0.6, -0.8] });
+    c.ell(cx - 5 + ln, 14 + b, 5.2, 4, m.cloak);                                                         // hood on the shoulders
+  },
+  head(X) {
+    const { c, m, hc } = X, hx = hc[0], hy2 = hc[1];
+    c.poly([[hx - 5, hy2 - 2], [hx - 14, hy2 + 5], [hx - 12, hy2 + 16], [hx - 5, hy2 + 12], [hx - 3, hy2 + 5]], m.hair, { tone: 2.3, edge: false });   // long hair
+    c.ell(hx - 2, hy2 - 0.5, 7.4, 8, m.hair);
+    c.ell(hx + 1.6, hy2 + 0.8, 5.6, 6.4, m.skin);
+    c.poly([[hx - 4, hy2 - 6], [hx + 2, hy2 - 9.5], [hx + 8, hy2 - 5], [hx + 7, hy2 - 3], [hx + 1, hy2 - 5]], m.hairL, { tone: 2.6, edge: false });   // fringe
+    c.px(hx + 3, hy2 - 0.5, m.eye); c.px(hx + 6, hy2 - 0.5, m.eye); c.px(hx + 4.5, hy2 + 3.6, m.lip);
+    c.px(hx + 7, hy2 + 1.5, m.skin, 1);
+  },
+};
+const WR_POSES = poses({ gripX: 33, wIdle: 0.04, windA: -0.4, hitA: 0.5, stand: { handB: [11, 28] } });
+
+// ================================================ OGRE MAGI ================================================
+const OGRE = {
+  sh: 11.5, armR: 5.2, legR: 5.2, footR: 5.8, handR: 3.3, drop: 2, headDy: 1,
+  mats: c => ({
+    skin: c.mat('skin', [92, 132, 206]), skinD: c.mat('skinD', [60, 90, 160]), robe: c.mat('robe', [196, 50, 46]), robeD: c.mat('robeD', [130, 30, 36]), gold: c.mat('gold', [238, 198, 82]),
+    head2: c.mat('head2', [232, 156, 58]), head2D: c.mat('head2D', [172, 100, 40]), knot: c.mat('knot', [104, 72, 46]), boot: c.mat('boot', [66, 44, 38]), wood: c.mat('wood', [120, 84, 54]),
+    tusk: c.mat('tusk', [246, 240, 212], { flat: true }), eye: c.mat('eye', [250, 220, 70], { flat: true }), dark: c.mat('dark', [20, 14, 20], { flat: true }),
+  }),
+  weapon(X) {   // heavy staff with a golden ring
+    const { c, m, gx, gy, A } = X, a = xf([[0, 14], [0, -24]], gx, gy, A);
+    c.cap(a[0][0], a[0][1], a[1][0], a[1][1], 2, 2, m.wood, { edge: false });
+    const r = xf([[0, -27]], gx, gy, A)[0]; c.ell(r[0], r[1], 4.6, 4.6, m.gold, { edge: false }); c.ell(r[0], r[1], 2.2, 2.2, m.robe, { edge: false });
+  },
+  backSkirt(X) { const { c, m, cx, hy } = X; c.poly([[cx - 8, hy], [cx + 5, hy], [cx + 3, hy + 11], [cx - 5, hy + 12], [cx - 12, hy + 7]], m.robeD, { tone: 1.6, edge: false }); },
+  body(X) {
+    const { c, m, cx, b, ln, hy } = X;
+    c.ell(cx + ln * 0.6, hy - 3 + b * 0.6, 13, 11, m.skin);
+    c.ell(cx + ln, 19 + b, 13.6, 10, m.skin);
+    c.poly([[cx - 11 + ln, 17 + b], [cx + 12 + ln, 17 + b], [cx + 11, hy + 2], [cx - 10, hy + 2]], m.robe, { tone: 2, g: [-0.5, -0.7] });   // robe
+    c.poly([[cx - 2 + ln, 17 + b], [cx + 2 + ln, 17 + b], [cx + 1, hy + 2], [cx - 1, hy + 2]], m.gold, { tone: 2.4, edge: false });
+    c.poly([[cx - 10, hy], [cx + 12, hy], [cx + 13, hy + 4], [cx + 2, hy + 8], [cx - 9, hy + 5]], m.robeD, { tone: 2 });
+    c.ell(cx - 12 + ln, 15 + b, 5, 4, m.robe); c.ell(cx + 13 + ln, 15 + b, 5.4, 4.2, m.robe);
+  },
+  head(X) {
+    const { c, m, hc } = X, hx = hc[0] + 1, hy2 = hc[1] + 3;
+    c.ell(hx - 9, hy2 + 5, 6.4, 6.6, m.head2D);                                                       // the second head, on the far shoulder
+    c.ell(hx - 9.4, hy2 + 4.6, 5.4, 5.6, m.head2);
+    c.px(hx - 6, hy2 + 3, m.eye); c.px(hx - 5, hy2 + 3, m.eye); c.px(hx - 5, hy2 + 8, m.tusk); c.px(hx - 8, hy2 + 8, m.tusk);
+    c.ell(hx - 1, hy2 - 8, 2.8, 3, m.knot);                                                           // top-knot
+    c.ell(hx, hy2, 8.8, 7.6, m.skin);                                                                 // main head
+    c.ell(hx + 3, hy2 + 5.4, 7.4, 5, m.skin);                                                         // jowls
+    c.poly([[hx - 7, hy2 - 3], [hx - 13, hy2 - 8], [hx - 4, hy2 + 1]], m.skinD, { tone: 2.2 });       // ear
+    c.cap(hx + 1, hy2 - 2.6, hx + 8, hy2 - 3.4, 1, 1.2, m.skinD, { edge: false, dither: false });     // brow
+    c.px(hx + 3, hy2 - 1, m.eye); c.px(hx + 4, hy2 - 1, m.eye); c.px(hx + 7, hy2 - 1, m.eye); c.px(hx + 8, hy2 - 1, m.dark);
+    c.ell(hx + 9, hy2 + 1.8, 2.2, 2.4, m.skinD, { bias: 0.5 });
+    c.cap(hx + 3, hy2 + 5.8, hx + 11, hy2 + 5.8, 0.6, 0.6, m.dark, { edge: false, dither: false });
+    c.poly([[hx + 4, hy2 + 5.8], [hx + 5.4, hy2 + 5.8], [hx + 5, hy2 + 1.4]], m.tusk, { edge: false }); c.poly([[hx + 9, hy2 + 5.8], [hx + 10.4, hy2 + 5.8], [hx + 10.6, hy2 + 1.6]], m.tusk, { edge: false });   // tusks
+  },
+};
+const OGRE_POSES = poses({ gripX: 36, wIdle: 0.1 });
+
+// ================================================ SHADOW FIEND ================================================
+const SF = {
+  sh: 8.2, armR: 3.7, legR: 3.8, footR: 4.8, handR: 3, bracer: null, drop: 0,
+  mats: c => ({
+    skin: c.mat('skin', [36, 30, 46]), skinL: c.mat('skinL', [70, 58, 84]), leg: c.mat('leg', [28, 24, 38]), boot: c.mat('boot', [22, 18, 30]), armor: c.mat('armor', [44, 38, 58]),
+    redD: c.mat('redD', [150, 30, 40]), claw: c.mat('claw', [150, 140, 160]), glow: c.mat('glow', [255, 70, 50], { flat: true }), glowL: c.mat('glowL', [255, 160, 90], { flat: true }),
+    dark: c.mat('dark', [10, 8, 16], { flat: true }),
+  }),
+  back(X) {   // flame wings
+    const { c, m, cx, b, ln } = X;
+    for (let k = 0; k < 5; k++) c.poly([[cx - 4 + ln - k * 1.5, 12 + b + k * 4], [cx - 18 + ln - k * 2, 2 + b + k * 3.6], [cx - 6 + ln - k * 1.5, 18 + b + k * 4]], k & 1 ? m.redD : m.glow, { tone: k & 1 ? 2.2 : 0, edge: false });
+    c.poly([[cx - 3 + ln, 10 + b], [cx - 14 + ln, 8 + b], [cx - 4 + ln, 24 + b]], m.armor, { tone: 1.8 });
+  },
+  body(X) {
+    const { c, m, cx, b, ln, hy } = X;
+    c.ell(cx + ln * 0.5, 27 + b * 0.5, 6.4, 5.8, m.skin);
+    c.ell(cx + ln, 20 + b, 8.4, 8.6, m.armor);
+    c.poly([[cx - 2 + ln, 14 + b], [cx + 5 + ln, 14 + b], [cx + 4 + ln, 25 + b], [cx - 1 + ln, 25 + b]], m.glow, { tone: 0, edge: false });   // glowing chest
+    c.px(cx + 1 + ln, 19 + b, m.glowL); c.px(cx + 2 + ln, 20 + b, m.glowL); c.px(cx + 1 + ln, 21 + b, m.glowL);
+    for (const sx of [-1, 1]) c.poly([[cx + sx * 9 + ln, 12 + b], [cx + sx * 14 + ln, 3 + b], [cx + sx * 6 + ln, 10 + b]], m.skinL, { tone: 2.2 });   // shoulder spikes
+    c.poly([[cx - 6, hy], [cx + 7, hy], [cx + 8, hy + 5], [cx + 1, hy + 9], [cx - 7, hy + 5]], m.armor, { tone: 2 });
+  },
+  head(X) {
+    const { c, m, hc } = X, hx = hc[0], hy2 = hc[1];
+    c.poly([[hx - 4, hy2 - 5], [hx - 9, hy2 - 15], [hx - 2, hy2 - 8], [hx + 2, hy2 - 17], [hx + 5, hy2 - 8], [hx + 10, hy2 - 13], [hx + 8, hy2 - 3]], m.skinL, { tone: 2 });   // horns
+    c.ell(hx + 0.5, hy2 + 1, 7.4, 8, m.skin);
+    c.poly([[hx + 1, hy2 - 3], [hx + 9, hy2 - 1.5], [hx + 8, hy2 + 6], [hx + 4, hy2 + 9], [hx + 1, hy2 + 5]], m.dark, { tone: 0, edge: false });       // face void
+    c.px(hx + 3, hy2 - 0.5, m.glow); c.px(hx + 4, hy2 - 0.5, m.glow); c.px(hx + 7, hy2 - 0.5, m.glow); c.px(hx + 4, hy2 + 4, m.glowL);
+    c.px(hx + 3, hy2 + 3.5, m.redD); c.px(hx + 6, hy2 + 3.5, m.redD);
+  },
+};
+const SF_POSES = poses({ gripX: 33, wIdle: 0.04, stand: { handF: [30, 29] } });
+
 // ================================================ output ================================================
 function rotCCW(grid) { const H = grid.length, W = grid[0].length, out = []; for (let r = 0; r < W; r++) { let s = ''; for (let c = 0; c < H; c++) s += grid[c][W - 1 - r]; out.push(s); } return out; }
 function cropTrim(grid) {
@@ -648,6 +800,7 @@ function build(id, spec, ps) {
 build('pudge', PUDGE, PUDGE_POSES); build('sven', SVEN, SVEN_POSES); build('crystal_maiden', CM, CM_POSES); build('juggernaut', JUG, JUG_POSES); build('lina', LINA, LINA_POSES); build('sniper', SNIPER, SNIPER_POSES);
 build('drow_ranger', DROW, DROW_POSES); build('earthshaker', ES, ES_POSES); build('phantom_assassin', PA, PA_POSES); build('zuus', ZEUS, ZEUS_POSES);
 build('tidehunter', TIDE, TIDE_POSES); build('bristleback', BRIS, BRIS_POSES); build('luna', LUNA, LUNA_POSES); build('rubick', RUB, RUB_POSES);
+build('kunkka', KUNK, KUNK_POSES); build('windrunner', WR, WR_POSES); build('ogre_magi', OGRE, OGRE_POSES); build('nevermore', SF, SF_POSES);
 
 // roster: order is the kill-chain order (each killer becomes the next walker)
 const roster = [
@@ -666,6 +819,10 @@ const roster = [
   { id: 'bristleback', name: 'Bristleback', bolt: [236, 196, 64], abilities: ['Viscous Nasal Goo', 'Quill Spray', 'Bristleback', 'Warpath'] },
   { id: 'luna', name: 'Luna', bolt: [140, 150, 255], abilities: ['Lucent Beam', 'Moon Glaive', 'Lunar Blessing', 'Eclipse'] },
   { id: 'rubick', name: 'Rubick', bolt: [150, 255, 60], abilities: ['Telekinesis', 'Fade Bolt', 'Arcane Supremacy', 'Spell Steal'] },
+  { id: 'kunkka', name: 'Kunkka', bolt: [90, 170, 230], abilities: ['Torrent', 'Tidebringer', 'X Marks the Spot', 'Ghostship'] },
+  { id: 'windrunner', name: 'Windranger', bolt: [160, 220, 90], abilities: ['Shackleshot', 'Powershot', 'Windrun', 'Focus Fire'] },
+  { id: 'ogre_magi', name: 'Ogre Magi', bolt: [255, 130, 60], abilities: ['Fireblast', 'Ignite', 'Bloodlust', 'Multicast'] },
+  { id: 'nevermore', name: 'Shadow Fiend', bolt: [255, 70, 50], abilities: ['Shadowraze', 'Necromastery', 'Presence of the Dark Lord', 'Requiem of Souls'] },
   { id: 'zuus', name: 'Zeus', bolt: [255, 244, 140], abilities: ['Arc Lightning', 'Lightning Bolt', 'Heavenly Jump', "Thundergod's Wrath"] },
 ];
 fs.writeFileSync(path.join(root, 'roster.json'), JSON.stringify(roster, null, 2) + '\n');
