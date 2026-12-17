@@ -285,6 +285,66 @@
     ]
   },
   {
+    "id": "lich",
+    "name": "Lich",
+    "bolt": [
+      150,
+      220,
+      255
+    ],
+    "abilities": [
+      "Frost Blast",
+      "Frost Shield",
+      "Sinister Gaze",
+      "Chain Frost"
+    ]
+  },
+  {
+    "id": "slark",
+    "name": "Slark",
+    "bolt": [
+      120,
+      180,
+      220
+    ],
+    "abilities": [
+      "Dark Pact",
+      "Pounce",
+      "Essence Shift",
+      "Shadow Dance"
+    ]
+  },
+  {
+    "id": "doom_bringer",
+    "name": "Doom",
+    "bolt": [
+      255,
+      130,
+      40
+    ],
+    "abilities": [
+      "Devour",
+      "Scorched Earth",
+      "Infernal Blade",
+      "Doom"
+    ]
+  },
+  {
+    "id": "dragon_knight",
+    "name": "Dragon Knight",
+    "bolt": [
+      255,
+      110,
+      50
+    ],
+    "abilities": [
+      "Breathe Fire",
+      "Dragon Tail",
+      "Dragon Blood",
+      "Elder Dragon Form"
+    ]
+  },
+  {
     "id": "zuus",
     "name": "Zeus",
     "bolt": [
