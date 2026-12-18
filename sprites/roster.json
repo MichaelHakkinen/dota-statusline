@@ -405,6 +405,66 @@
     ]
   },
   {
+    "id": "invoker",
+    "name": "Invoker",
+    "bolt": [
+      200,
+      92,
+      244
+    ],
+    "abilities": [
+      "Cold Snap",
+      "Tornado",
+      "Sun Strike",
+      "Chaos Meteor"
+    ]
+  },
+  {
+    "id": "vengefulspirit",
+    "name": "Vengeful Spirit",
+    "bolt": [
+      255,
+      84,
+      110
+    ],
+    "abilities": [
+      "Magic Missile",
+      "Wave of Terror",
+      "Vengeance Aura",
+      "Nether Swap"
+    ]
+  },
+  {
+    "id": "templar_assassin",
+    "name": "Templar Assassin",
+    "bolt": [
+      255,
+      124,
+      208
+    ],
+    "abilities": [
+      "Refraction",
+      "Meld",
+      "Psi Blades",
+      "Psionic Trap"
+    ]
+  },
+  {
+    "id": "warlock",
+    "name": "Warlock",
+    "bolt": [
+      255,
+      150,
+      50
+    ],
+    "abilities": [
+      "Fatal Bonds",
+      "Shadow Word",
+      "Upheaval",
+      "Chaotic Offering"
+    ]
+  },
+  {
     "id": "zuus",
     "name": "Zeus",
     "bolt": [

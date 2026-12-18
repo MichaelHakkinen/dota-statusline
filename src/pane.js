@@ -1257,6 +1257,141 @@ ABIL.rattletrap = [
       if (t > 0 && t < 0.45) { burst(v.cx, v.my - 4, 4 + t * 60, 16, GOLD, WHITE, 1 - t / 0.45, 1221); ring(v.cx, v.my - 4, 4 + t * 40, 4 + t * 30, GOLD, WHITE, 1 - t / 0.45); wash(v.cx, 20, GOLD, 0.3 * (1 - t / 0.45)); }
     } },
 ];
+
+// ---------------- batch 7: Invoker, Vengeful Spirit, Templar Assassin, Warlock ----------------
+const SUN7 = [255, 160, 50], TORN7 = [170, 232, 255], VENG7 = [255, 84, 110], PSI7 = [255, 124, 208], WLK7 = [196, 60, 96];
+
+ABIL.invoker = [
+  { id: 'snap', label: 'Cold Snap',
+    mod(X, t) { X.c.mw = 0.2 * ph(t, -0.9, -0.5) * (1 - ph(t, -0.1, 0)); X.c.mc = ICE; fadeV(X, ICE, 0.55 * ph(t, 0, 0.05) * (1 - ph(t, 0.05, 1.1))); },
+    fx(X, t) {
+      const v = X.v;
+      lobTo(X, t, ICE, 5, 26);
+      if (t > 0 && t < 0.5) { shards(v.cx, v.my - 4, t, 14, ICE, 1 - t / 0.5, 1301); ring(v.cx, v.my - 4, 3 + t * 40, 3 + t * 30, ICEW, ICE, 1 - t / 0.5); }
+      if (t > 0 && t < 1.5) { const A = ph(t, 0, 0.1) * (1 - ph(t, 1.0, 1.5)); for (let i = 0; i < 7; i++) { const x = v.cx - 12 + i * 4, h = 5 + (i * 7 % 6); line(x, GY - 3, x, GY - 3 - h, ICEW, A); P(x, GY - 4 - h, WHITE, A); } }
+    } },
+  { id: 'tornado', label: 'Tornado',
+    mod(X, t) { X.c.mw = 0.2 * ph(t, -0.9, -0.5) * (1 - ph(t, -0.1, 0)); X.c.mc = TORN7; X.v.dy -= Math.round(16 * Math.sin(Math.PI * ph(t, 0, 0.8))); X.v.dx += Math.round(2 * Math.sin(t * 30)) * ph(t, 0, 0.1) * (1 - ph(t, 0.7, 0.9)); fadeV(X, TORN7, 0.4 * ph(t, 0, 0.05) * (1 - ph(t, 0.05, 0.8))); },
+    fx(X, t) {
+      const c = X.c, v = X.v, D = X.dir;
+      if (t > -0.7 && t < 0) { const f = ph(t, -0.7, 0), x = c.cx + D * 26 + (v.cx - c.cx - D * 26) * f; for (let k = 0; k < 4; k++) ring(x, GY - 6 - k * 5, 3 + k * 1.2, 1.6, TORN7, WHITE, 0.8); }
+      if (t > -0.05 && t < 1.1) { const A = ph(t, -0.05, 0.1) * (1 - ph(t, 0.8, 1.1)); for (let k = 0; k < 9; k++) ring(v.cx + Math.sin(t * 9 + k) * 2, GY - 3 - k * 5.5, 3 + k * 1.6, 1.8 + k * 0.1, k & 1 ? TORN7 : WHITE, TORN7, 0.8 * A); }
+    } },
+  { id: 'sunstrike', label: 'Sun Strike',
+    mod(X, t) { X.c.mw = 0.2 * ph(t, -0.9, -0.5) * (1 - ph(t, -0.1, 0)); X.c.mc = SUN7; fadeV(X, WHITE, 0.6 * ph(t, 0, 0.04) * (1 - ph(t, 0.04, 0.35))); },
+    fx(X, t) {
+      const v = X.v;
+      if (t > -0.7 && t < 0) { const f = ph(t, -0.7, 0); ring(v.cx, GY - 3, 14 - 4 * f, 3, SUN7, WHITE, 0.4 + 0.5 * f); ring(v.cx, GY - 3, 8, 2, WHITE, SUN7, 0.4 * f); for (let k = 0; k < 6; k++) P(v.cx + Math.cos(t * 9 + k) * 10, GY - 3 + Math.sin(t * 9 + k) * 2, SUN7, 0.8); }
+      if (t > 0 && t < 0.5) { const A = 1 - t / 0.5, w = 7 * (1 - ph(t, 0.2, 0.5)) + 2; for (let k = -Math.floor(w); k <= Math.floor(w); k++) line(v.cx + k, 0, v.cx + k, GY - 3, Math.abs(k) < w * 0.4 ? WHITE : SUN7, A); glow(v.cx, v.my - 6, 22 * A, SUN7, 0.5 * A); burst(v.cx, GY - 6, 5 + t * 60, 20, SUN7, WHITE, A, 1311); wash(v.cx, 30, SUN7, 0.4 * A); }
+    } },
+  { id: 'meteor', label: 'Chaos Meteor',
+    mod(X, t) { X.c.mw = 0.22 * ph(t, -0.9, -0.5) * (1 - ph(t, -0.1, 0)); X.c.mc = FLAME; X.v.dx += -X.dir * 7 * ph(t, 0, 0.15); fadeV(X, FLAME, 0.6 * ph(t, 0, 0.05) * (1 - ph(t, 0.05, 0.6))); },
+    fx(X, t) {
+      const v = X.v;
+      if (t > -0.65 && t < 0) { const f = ph(t, -0.65, -0.02), x = v.cx - 50 + 50 * f, y = -8 + (v.my - 4 + 8) * f; for (let k = 0; k < 10; k++) { const ff = Math.max(0, f - k * 0.04); glow(v.cx - 50 + 50 * ff, -8 + (v.my + 4) * ff, 8 - k * 0.6, k < 4 ? FLAME : [255, 80, 30], 0.5 - k * 0.04); } glow(x, y, 7, WHITE, 0.7); glow(x, y, 11, FLAME, 0.6); }
+      if (t > 0 && t < 0.8) { const A = 1 - t / 0.8; burst(v.cx, v.my - 4, 6 + t * 80, 26, FLAME, WHITE, A, 1321); ring(v.cx, GY - 3, 4 + t * 70, 3 + t * 14, FLAME, ORG, A); wash(v.cx, 34, FLAME, 0.45 * A); }
+      if (t > 0.1 && t < 1.4) { const A = ph(t, 0.1, 0.2) * (1 - ph(t, 0.9, 1.4)); for (let i = 0; i < 12; i++) { const x = v.cx - 24 + i * 4, h = 3 + Math.abs(Math.sin(t * 12 + i)) * 6; line(x, GY - 3, x, GY - 3 - h, i & 1 ? FLAME : ORG, A); } }
+    } },
+];
+
+ABIL.vengefulspirit = [
+  { id: 'missile', label: 'Magic Missile',
+    mod(X, t) { X.c.mw = 0.15 * ph(t, -0.9, -0.5) * (1 - ph(t, -0.1, 0)); X.c.mc = VENG7; X.v.dx += -X.dir * 5 * ph(t, 0, 0.12); fadeV(X, WHITE, 0.55 * ph(t, 0, 0.04) * (1 - ph(t, 0.04, 0.3))); },
+    fx(X, t) {
+      const v = X.v;
+      flyBolt(X, t, VENG7, 26);
+      if (t > 0 && t < 0.4) burst(v.cx, v.my - 4, 3 + t * 50, 12, VENG7, WHITE, 1 - t / 0.4, 1331);
+      if (t > 0 && t < 1.5) { const A = ph(t, 0, 0.1) * (1 - ph(t, 1.0, 1.5)); for (let k = 0; k < 3; k++) { const an = t * 8 + k * 2.09; P(v.cx + Math.cos(an) * 9, v.top - 6 + Math.sin(an) * 3, STAR, A); P(v.cx + Math.cos(an) * 9 + 1, v.top - 6 + Math.sin(an) * 3, WHITE, A); } }
+    } },
+  { id: 'wave', label: 'Wave of Terror',
+    mod(X, t) { X.c.mw = 0.2 * ph(t, -0.9, -0.5) * (1 - ph(t, -0.1, 0)); X.c.mc = VENG7; fadeV(X, VENG7, 0.5 * ph(t, 0, 0.05) * (1 - ph(t, 0.05, 0.6))); },
+    fx(X, t) {
+      const c = X.c, v = X.v, D = X.dir;
+      if (t > -0.7 && t < 0.35) { const f = ph(t, -0.7, 0.1), x = c.cx + D * 24 + (v.cx - c.cx - D * 24 + D * 16) * f, A = 1 - ph(t, 0.05, 0.35); for (let k = 0; k < 3; k++) ring(x - D * k * 4, v.my - 4, 3 + k, 26, k ? VENG7 : WHITE, VENG7, 0.9 * A); glow(x, v.my - 4, 14, VENG7, 0.35 * A); }
+      if (t > 0 && t < 0.45) { burst(v.cx, v.my - 4, 4 + t * 60, 16, VENG7, WHITE, 1 - t / 0.45, 1341); wash(v.cx, 26, VENG7, 0.4 * (1 - t / 0.45)); }
+    } },
+  { id: 'aura', label: 'Vengeance Aura',
+    mod(X, t) { X.c.mw = 0.28 * ph(t, -0.9, -0.5) * (1 - ph(t, -0.1, 0.1)); X.c.mc = VENG7; fadeV(X, VENG7, 0.4 * ph(t, 0, 0.05) * (1 - ph(t, 0.05, 0.5))); },
+    fx(X, t) {
+      const c = X.c, v = X.v, A = ph(t, -0.9, -0.55) * (1 - ph(t, -0.1, 0.2));
+      if (A > 0.02) { glow(c.cx, c.my, 24, VENG7, 0.28 * A); ring(c.cx, c.my, 18 + Math.sin(t * 10) * 2, 24, VENG7, WHITE, 0.8 * A); motes(c.cx, c.my + 8, 14, 30, t, 8, VENG7, WHITE, A, 1351); }
+      flyBolt(X, t, VENG7);
+      if (t > 0 && t < 0.4) { burst(v.cx, v.my - 4, 4 + t * 60, 16, VENG7, WHITE, 1 - t / 0.4, 1353); ring(v.cx, v.my - 4, 4 + t * 50, 4 + t * 40, VENG7, WHITE, 1 - t / 0.4); }
+    } },
+  { id: 'swap', label: 'Nether Swap',
+    mod(X, t) { X.c.mw = 0.3 * ph(t, -0.9, -0.5) * (1 - ph(t, -0.05, 0.1)); X.c.mc = PUR; X.v.dx += X.dir * -10 * ph(t, -0.1, 0.1) * (1 - ph(t, 0.1, 0.3)); fadeV(X, PUR, 0.5 * ph(t, -0.5, -0.1) * (1 - ph(t, 0, 0.2))); fadeV(X, WHITE, 0.6 * ph(t, 0.1, 0.14) * (1 - ph(t, 0.14, 0.4))); },
+    fx(X, t) {
+      const c = X.c, v = X.v;
+      if (t > -0.8 && t < 0.15) { const A = ph(t, -0.8, -0.5) * (1 - ph(t, -0.05, 0.15)); ring(c.cx, c.my, 14, 22, PUR, VIO, 0.8 * A); ring(v.cx, v.my, 14, 22, PUR, VIO, 0.8 * A); for (let k = 0; k < 3; k++) zig(c.cx, c.my - 6 + k * 6, v.cx, v.my - 6 + k * 6, k ? PUR : VIO, 0.6 * A, Math.floor(t * 16) + 1361 + k); }
+      if (t > 0.05 && t < 0.5) { const A = 1 - (t - 0.05) / 0.45; burst(v.cx, v.my - 4, 5 + (t - 0.05) * 70, 18, PUR, WHITE, A, 1365); burst(c.cx, c.my - 4, 5 + (t - 0.05) * 70, 18, VIO, WHITE, A, 1367); }
+    } },
+];
+
+ABIL.templar_assassin = [
+  { id: 'refract', label: 'Refraction',
+    mod(X, t) { X.c.mw = 0.22 * ph(t, -0.9, -0.5) * (1 - ph(t, -0.1, 0.2)); X.c.mc = PSI7; fadeV(X, PSI7, 0.45 * ph(t, 0, 0.05) * (1 - ph(t, 0.05, 0.4))); },
+    fx(X, t) {
+      const c = X.c, v = X.v, A = ph(t, -0.9, -0.55) * (1 - ph(t, -0.05, 0.25));
+      if (A > 0.02) { ring(c.cx, c.my, 20, 26, PSI7, WHITE, 0.9 * A); ring(c.cx, c.my, 17, 23, WHITE, PSI7, 0.4 * A); for (let k = 0; k < 6; k++) { const an = t * 4 + k * 1.047; const x = c.cx + Math.cos(an) * 20, y = c.my + Math.sin(an) * 26; P(x, y, WHITE, A); P(x + 1, y, PSI7, A); } glow(c.cx, c.my, 20, PSI7, 0.2 * A); }
+      flyBolt(X, t, PSI7);
+      if (t > 0 && t < 0.4) { burst(v.cx, v.my - 4, 4 + t * 60, 16, PSI7, WHITE, 1 - t / 0.4, 1371); line(v.cx - 12, v.top + 6, v.cx + 12, v.my + 4, WHITE, 1 - t / 0.4); }
+    } },
+  { id: 'meld', label: 'Meld',
+    mod(X, t) { X.c.alpha = 1 - 0.65 * ph(t, -0.9, -0.6) * (1 - ph(t, -0.1, 0)); X.c.desat = 0.5 * ph(t, -0.9, -0.6) * (1 - ph(t, -0.1, 0)); fadeV(X, WHITE, 0.55 * ph(t, 0, 0.04) * (1 - ph(t, 0.04, 0.3))); },
+    fx(X, t) {
+      const c = X.c, v = X.v, D = X.dir;
+      if (t > -0.9 && t < -0.1) { const A = ph(t, -0.9, -0.6) * (1 - ph(t, -0.3, -0.1)); for (let i = 0; i < 10; i++) { const f = (t * 1.3 + rnd(i + 1380)) % 1; P(c.cx - 8 + rnd(i + 1390) * 16, c.my + 10 - f * 36, i & 1 ? PSI7 : PW, A * (1 - f)); } }
+      if (t > 0 && t < 0.4) { const A = 1 - t / 0.4; line(v.cx - 14, v.top + 4, v.cx + 14, v.my + 6, PSI7, A); line(v.cx - 14, v.top + 6, v.cx + 14, v.my + 8, WHITE, A); burst(v.cx, v.my - 4, 4 + t * 60, 18, STEEL, PSI7, A, 1381); for (let k = 0; k < 5; k++) { const an = rnd(k + 1395) * TAU; P(v.cx + Math.cos(an) * (6 + t * 40), v.my - 4 + Math.sin(an) * (6 + t * 30), WHITE, A); } }
+    } },
+  { id: 'psi', label: 'Psi Blades',
+    mod(X, t) { X.c.mw = 0.2 * ph(t, -0.9, -0.5) * (1 - ph(t, -0.1, 0)); X.c.mc = PSI7; fadeV(X, PSI7, 0.6 * ph(t, 0, 0.04) * (1 - ph(t, 0.04, 0.5))); },
+    fx(X, t) {
+      const c = X.c, v = X.v, D = X.dir;
+      if (t > -0.35 && t < 0.35) { const f = ph(t, -0.35, 0), A = 1 - ph(t, 0.1, 0.35); for (let k = -1; k <= 1; k++) { const x0 = c.cx + D * 28, x1 = x0 + (v.cx + D * 46 - x0) * f; blade(x0, v.my - 6 + k * 4, x1, v.my - 6 + k * 4, PSI7, WHITE, A); } }
+      if (t > 0 && t < 0.5) { const A = 1 - t / 0.5; burst(v.cx, v.my - 4, 5 + t * 70, 20, PSI7, WHITE, A, 1391); glow(v.cx, v.my - 4, 18 * A, PSI7, 0.5 * A); wash(v.cx, 26, PSI7, 0.35 * A); }
+    } },
+  { id: 'trap', label: 'Psionic Trap',
+    mod(X, t) { X.c.mw = 0.2 * ph(t, -0.9, -0.5) * (1 - ph(t, -0.1, 0)); X.c.mc = PSI7; X.v.dy -= Math.round(5 * ph(t, 0, 0.1) * (1 - ph(t, 0.1, 0.5))); fadeV(X, WHITE, 0.55 * ph(t, 0, 0.04) * (1 - ph(t, 0.04, 0.3))); },
+    fx(X, t) {
+      const v = X.v;
+      if (t > -0.8 && t < 0) { const f = ph(t, -0.8, -0.1); ring(v.cx, GY - 3, 8 + 6 * f, 3, PSI7, WHITE, 0.4 + 0.5 * f); for (let k = 0; k < 6; k++) { const an = k * 1.047 + t * 2; line(v.cx + Math.cos(an) * 4, GY - 3 + Math.sin(an) * 1.5, v.cx + Math.cos(an) * 12, GY - 3 + Math.sin(an) * 3, PSI7, 0.7 * f); } }
+      if (t > 0 && t < 0.7) { const A = 1 - t / 0.7; for (let k = -3; k <= 3; k++) line(v.cx + k * 3, GY - 3, v.cx + k * 3 + Math.sin(t * 14 + k) * 3, GY - 3 - 28 * ph(t, 0, 0.12) * A, k & 1 ? PSI7 : WHITE, A); ring(v.cx, GY - 3, 4 + t * 50, 3 + t * 12, PSI7, WHITE, A); burst(v.cx, v.my - 4, 5 + t * 60, 18, PSI7, WHITE, A, 1401); }
+    } },
+];
+
+ABIL.warlock = [
+  { id: 'bonds', label: 'Fatal Bonds',
+    mod(X, t) { X.c.mw = 0.2 * ph(t, -0.9, -0.5) * (1 - ph(t, -0.1, 0)); X.c.mc = WLK7; fadeV(X, WLK7, 0.5 * ph(t, 0, 0.05) * (1 - ph(t, 0.05, 0.7))); },
+    fx(X, t) {
+      const c = X.c, v = X.v, D = X.dir;
+      if (t > -0.7 && t < 0.4) { const f = t < 0 ? ph(t, -0.7, -0.05) : 1, A = 1 - ph(t, 0.15, 0.4), x0 = c.cx + D * 24, x1 = x0 + (v.cx - x0) * f; for (let i = 0; i < Math.abs(x1 - x0); i += 6) { const x = x0 + D * i, y = 28 + Math.sin(i * 0.5 + t * 6) * 3; ring(x, y, 2.4, 1.6, WLK7, WHITE, 0.9 * A); } }
+      if (t > 0 && t < 0.5) { const A = 1 - t / 0.5; for (let k = 0; k < 6; k++) { const an = k * 1.047; ring(v.cx + Math.cos(an) * 10, v.my - 4 + Math.sin(an) * 12, 2.4, 1.6, WLK7, WHITE, A); } burst(v.cx, v.my - 4, 4 + t * 60, 16, WLK7, WHITE, A, 1411); }
+    } },
+  { id: 'word', label: 'Shadow Word',
+    mod(X, t) { X.c.mw = 0.2 * ph(t, -0.9, -0.5) * (1 - ph(t, -0.1, 0)); X.c.mc = LGRN; fadeV(X, GRN, 0.45 * ph(t, 0, 0.05) * (1 - ph(t, 0.05, 1.0))); },
+    fx(X, t) {
+      const c = X.c, v = X.v, A = ph(t, -0.9, -0.55) * (1 - ph(t, -0.1, 0.2));
+      if (A > 0.02) { glow(c.cx, c.my, 18, GRN, 0.25 * A); motes(c.cx, c.my + 8, 10, 28, t, 6, LGRN, WHITE, A, 1421); }
+      lobTo(X, t, GRN, 4, 26);
+      if (t > 0 && t < 1.4) { const A2 = ph(t, 0, 0.1) * (1 - ph(t, 0.9, 1.4)); ring(v.cx, GY - 3, 16, 3, GRN, DGRN, 0.8 * A2); for (let i = 0; i < 9; i++) { const f = (t * 1.1 + rnd(i + 1430)) % 1; P(v.cx - 10 + rnd(i + 1440) * 20, v.my + 4 - f * 40, i & 1 ? GRN : LGRN, A2 * (1 - f)); } }
+      if (t > 0 && t < 0.4) burst(v.cx, v.my - 4, 4 + t * 60, 14, GRN, WHITE, 1 - t / 0.4, 1445);
+    } },
+  { id: 'upheaval', label: 'Upheaval',
+    mod(X, t) { X.c.mw = 0.22 * ph(t, -0.9, -0.5) * (1 - ph(t, -0.1, 0)); X.c.mc = PUR; X.v.dy -= Math.round(4 * Math.abs(Math.sin(t * 16)) * ph(t, 0, 0.1) * (1 - ph(t, 0.1, 0.6))); fadeV(X, PUR, 0.5 * ph(t, 0, 0.05) * (1 - ph(t, 0.05, 0.8))); },
+    fx(X, t) {
+      const v = X.v;
+      if (t > -0.7 && t < 1.0) { const A = ph(t, -0.7, -0.3) * (1 - ph(t, 0.6, 1.0)), up = ph(t, -0.7, 0.2); for (let k = 0; k < 8; k++) ring(v.cx + Math.sin(t * 6 + k) * 2, GY - 3 - k * 5 * up, 4 + (8 - k) * 1.6, 2 + (8 - k) * 0.4, k & 1 ? PUR : VIO, [40, 14, 70], 0.8 * A); wash(v.cx, 28, [30, 10, 50], 0.4 * A); }
+      if (t > 0 && t < 0.45) burst(v.cx, v.my - 4, 5 + t * 60, 16, PUR, WHITE, 1 - t / 0.45, 1451);
+    } },
+  { id: 'offering', label: 'Chaotic Offering',
+    mod(X, t) { X.c.mw = 0.3 * ph(t, -0.9, -0.4) * (1 - ph(t, -0.1, 0)); X.c.mc = WLK7; X.v.dx += -X.dir * 8 * ph(t, 0, 0.14); X.v.dy -= Math.round(3 * ph(t, 0, 0.1) * (1 - ph(t, 0.1, 0.4))); fadeV(X, WHITE, 0.6 * ph(t, 0, 0.04) * (1 - ph(t, 0.04, 0.35))); },
+    fx(X, t) {
+      const c = X.c, v = X.v, D = X.dir, mx = (c.cx + v.cx) / 2 + D * 6;
+      if (t > -0.9 && t < 0.9) { const A = ph(t, -0.9, -0.6) * (1 - ph(t, 0.5, 0.9)); ring(mx, GY - 3, 16, 4, WLK7, ORG, 0.9 * A); ring(mx, GY - 3, 11, 3, ORG, WHITE, 0.6 * A); for (let k = -4; k <= 4; k++) line(mx + k * 2, GY - 3, mx + k * 2 + Math.sin(t * 12 + k) * 2, GY - 3 - (14 + 12 * ph(t, -0.7, -0.2)) * A, k & 1 ? ORG : FLAME, 0.7 * A); }
+      if (t > -0.4 && t < 0.35) { const f = ph(t, -0.4, 0), x = mx + (v.cx - mx) * f, A = 1 - ph(t, 0.1, 0.35); for (let k = 0; k < 4; k++) glow(x, GY - 8 - k * 7 - 3 * Math.sin(f * 3), 13 - k * 2, k ? WLK7 : DRED, 0.7 * A); glow(x, GY - 38, 5, ORG, 0.8 * A); }
+      if (t > 0 && t < 0.6) { const A = 1 - t / 0.6; burst(v.cx, v.my - 4, 6 + t * 80, 24, WLK7, WHITE, A, 1461); ring(v.cx, GY - 3, 4 + t * 60, 3 + t * 12, WLK7, ORG, A); wash(v.cx, 34, WLK7, 0.45 * A); }
+    } },
+];
 function blinkFx(cx, cy, s) {                                 // Blink Dagger flash at one end of the jump, s 0..1
   if (s <= 0 || s >= 1) return; const a = 1 - s;
   glow(cx, cy, 22, ICEW, 0.9 * a); ring(cx, cy, 4 + 26 * s, 3 + 20 * s, ICE, ICEW, a);
