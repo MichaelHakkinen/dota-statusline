@@ -465,6 +465,66 @@
     ]
   },
   {
+    "id": "spirit_breaker",
+    "name": "Spirit Breaker",
+    "bolt": [
+      120,
+      170,
+      255
+    ],
+    "abilities": [
+      "Charge of Darkness",
+      "Bulldoze",
+      "Greater Bash",
+      "Nether Strike"
+    ]
+  },
+  {
+    "id": "death_prophet",
+    "name": "Death Prophet",
+    "bolt": [
+      150,
+      255,
+      176
+    ],
+    "abilities": [
+      "Crypt Swarm",
+      "Silence",
+      "Spirit Siphon",
+      "Exorcism"
+    ]
+  },
+  {
+    "id": "queenofpain",
+    "name": "Queen of Pain",
+    "bolt": [
+      255,
+      90,
+      120
+    ],
+    "abilities": [
+      "Shadow Strike",
+      "Blink",
+      "Scream of Pain",
+      "Sonic Wave"
+    ]
+  },
+  {
+    "id": "shadow_shaman",
+    "name": "Shadow Shaman",
+    "bolt": [
+      120,
+      255,
+      160
+    ],
+    "abilities": [
+      "Ether Shock",
+      "Hex",
+      "Shackles",
+      "Mass Serpent Ward"
+    ]
+  },
+  {
     "id": "zuus",
     "name": "Zeus",
     "bolt": [
