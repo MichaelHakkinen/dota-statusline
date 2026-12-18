@@ -1435,6 +1435,164 @@ const SS = {
 };
 const SS_POSES = poses({ gripX: 33, wIdle: 0.08, hitA: 1.2, stand: { hipY: 36 } });
 
+// ================================================ TINY ================================================
+const TINY = {
+  sh: 12.4, armR: 5.6, legR: 5.8, footR: 6.4, handR: 4, drop: 2, headDy: 2, bracer: 'armorD',
+  mats: c => ({
+    skin: c.mat('skin', [152, 152, 162]), sleeve: c.mat('sleeve', [142, 142, 154]), leg: c.mat('leg', [112, 112, 126]), boot: c.mat('boot', [78, 78, 92]), armor: c.mat('armor', [176, 174, 182]),
+    armorD: c.mat('armorD', [98, 98, 112]), moss: c.mat('moss', [108, 172, 50]),
+    eye: c.mat('eye', [255, 216, 70], { flat: true }), dark: c.mat('dark', [24, 24, 34], { flat: true }),
+  }),
+  weapon(X) {   // lumpy stone club
+    const { c, m, gx, gy, A } = X, h = xf([[0, 12], [0, -6]], gx, gy, A);
+    c.cap(h[0][0], h[0][1], h[1][0], h[1][1], 2.4, 2.4, m.armorD, { edge: false });
+    const k = xf([[0, -16]], gx, gy, A)[0]; c.ell(k[0], k[1], 8, 10, m.armor);
+    const mo = xf([[-3, -20]], gx, gy, A)[0]; c.ell(mo[0], mo[1], 3.4, 2.6, m.moss, { edge: false });
+  },
+  body(X) {
+    const { c, m, cx, b, ln, hy } = X;
+    c.ell(cx + ln * 0.6, hy - 3 + b * 0.6, 14, 11.4, m.leg);
+    c.ell(cx + ln, 19 + b, 15, 11, m.skin);
+    c.ell(cx + 2 + ln, 21 + b, 8.6, 7, m.moss);                                                                                           // mossy belly
+    c.poly([[cx - 11, hy], [cx + 13, hy], [cx + 14, hy + 4], [cx + 2, hy + 9], [cx - 10, hy + 5]], m.armorD, { tone: 2 });
+    c.poly([[cx - 20 + ln, 8 + b], [cx - 8 + ln, 6 + b], [cx - 5 + ln, 19 + b], [cx - 19 + ln, 18 + b]], m.armor, { tone: 2.2 });          // boulder shoulders
+    c.poly([[cx + 9 + ln, 6 + b], [cx + 21 + ln, 8 + b], [cx + 20 + ln, 19 + b], [cx + 7 + ln, 19 + b]], m.armor, { tone: 2.2 });
+    c.ell(cx - 13 + ln, 8 + b, 3.4, 2.4, m.moss, { edge: false }); c.ell(cx + 15 + ln, 9 + b, 3, 2.2, m.moss, { edge: false });
+  },
+  head(X) {
+    const { c, m, hc } = X, hx = hc[0] + 1, hy2 = hc[1] + 2;
+    c.poly([[hx - 6, hy2 - 6], [hx - 9, hy2 - 14], [hx - 4, hy2 - 11], [hx - 2, hy2 - 6]], m.armor, { tone: 2.4, edge: false });           // rock spike
+    c.poly([[hx + 4, hy2 - 7], [hx + 7, hy2 - 15], [hx + 10, hy2 - 8]], m.armor, { tone: 2.4, edge: false });
+    c.ell(hx + 1, hy2, 9.6, 8.6, m.skin);                                                                                                   // boulder head
+    c.ell(hx + 0, hy2 - 5, 6.4, 2.6, m.moss, { edge: false });                                                                              // moss on top
+    c.poly([[hx + 1, hy2 - 3.4], [hx + 11, hy2 - 2], [hx + 10, hy2 - 0.4], [hx + 1, hy2 - 2]], m.dark, { tone: 0, edge: false });          // heavy brow
+    c.px(hx + 3, hy2 - 0.8, m.eye); c.px(hx + 4, hy2 - 0.8, m.eye); c.px(hx + 8, hy2 - 0.8, m.eye); c.px(hx + 9, hy2 - 0.8, m.eye);
+    c.poly([[hx - 2, hy2 + 3], [hx + 11, hy2 + 2.6], [hx + 12, hy2 + 12], [hx + 6, hy2 + 20], [hx, hy2 + 13]], m.moss, { tone: 2.4, g: [-0.4, -1] });   // big mossy beard
+    c.cap(hx + 4, hy2 + 4.4, hx + 9, hy2 + 4.2, 0.5, 0.5, m.dark, { edge: false, dither: false });
+  },
+};
+const TINY_POSES = poses({ gripX: 38, wIdle: 0.08, hitA: 1.4 });
+
+// ================================================ MEDUSA ================================================
+const MED = {
+  sh: 6.8, armR: 3, legR: 3.4, footR: 4.3, handR: 2.4, bracer: 'gold',
+  mats: c => ({
+    skin: c.mat('skin', [176, 204, 118]), sleeve: c.mat('sleeve', [46, 76, 66]), leg: c.mat('leg', [38, 54, 52]), boot: c.mat('boot', [28, 40, 40]), armor: c.mat('armor', [64, 102, 90]),
+    armorD: c.mat('armorD', [30, 52, 46]), gold: c.mat('gold', [230, 180, 72]), snake: c.mat('snake', [52, 108, 62]), wood: c.mat('wood', [156, 112, 60]),
+    gem: c.mat('gem', [232, 44, 76], { flat: true }), eye: c.mat('eye', [255, 70, 60], { flat: true }), string: c.mat('string', [236, 230, 206], { flat: true }), dark: c.mat('dark', [16, 22, 22], { flat: true }),
+  }),
+  weapon(X) {   // golden-wood bow
+    const { c, m, gx, gy, A } = X, top = xf([[0, -24]], gx, gy, A)[0], bot = xf([[0, 18]], gx, gy, A)[0], mid = xf([[-7, -3]], gx, gy, A)[0];
+    c.cap(top[0], top[1], mid[0], mid[1], 1.1, 1.5, m.wood, { edge: false }); c.cap(mid[0], mid[1], bot[0], bot[1], 1.5, 1.1, m.wood, { edge: false });
+    c.cap(top[0], top[1], bot[0], bot[1], 0.35, 0.35, m.string, { edge: false, dither: false });
+    const tip = xf([[1, -26], [1, 20]], gx, gy, A); c.px(tip[0][0], tip[0][1], m.gold, 3); c.px(tip[1][0], tip[1][1], m.gold, 3);
+  },
+  backSkirt(X) { const { c, m, cx, hy } = X; c.poly([[cx - 6, hy], [cx + 3, hy], [cx + 1, hy + 13], [cx - 7, hy + 14], [cx - 12, hy + 8]], m.armorD, { tone: 1.5, edge: false }); },
+  body(X) {
+    const { c, m, cx, b, ln, hy } = X;
+    c.ell(cx + ln * 0.5, 27 + b * 0.5, 5.6, 5.4, m.leg);
+    c.ell(cx + ln, 20 + b, 6.8, 7.8, m.armor);
+    c.poly([[cx - 3 + ln, 13 + b], [cx + 5 + ln, 13 + b], [cx + 3 + ln, 22 + b], [cx - 1 + ln, 22 + b]], m.gold, { tone: 2.4, edge: false });
+    c.poly([[cx - 6, hy], [cx + 7, hy], [cx + 7, hy + 2.4], [cx - 6, hy + 2.4]], m.gold, { tone: 2.1, edge: false });
+    c.poly([[cx - 6, hy + 2.4], [cx + 8, hy + 2.4], [cx + 9, hy + 12], [cx + 1, hy + 14], [cx - 7, hy + 11]], m.armorD, { tone: 2, g: [-0.6, -0.8] });
+    c.ell(cx - 5 + ln, 14.5 + b, 4.6, 3.8, m.armor); c.ell(cx + 8 + ln, 15 + b, 4.8, 3.8, m.armor);
+  },
+  head(X) {
+    const { c, m, hc } = X, hx = hc[0], hy2 = hc[1];
+    for (let k = 0; k < 5; k++) {   // snake hair
+      const a0 = -2.6 + k * 0.55, bx = hx - 2, by = hy2 - 2, ex = bx + Math.cos(a0) * (10 + k % 2 * 3), ey = by + Math.sin(a0) * (10 + k % 2 * 3);
+      c.cap(bx, by, ex, ey, 2.2, 1.2, m.snake, { edge: true }); c.px(ex, ey, m.gem);
+    }
+    c.ell(hx - 3, hy2 - 1, 5, 6.6, m.snake);
+    c.ell(hx + 2, hy2 + 1.2, 5.6, 6.4, m.skin);
+    c.px(hx + 4, hy2 - 0.4, m.eye); c.px(hx + 5, hy2 - 0.4, m.eye); c.px(hx + 7, hy2 - 0.4, m.eye); c.px(hx + 8, hy2 - 0.4, m.eye);
+    c.px(hx + 4, hy2 - 5, m.gem); c.px(hx + 5, hy2 - 5, m.gem); c.px(hx + 4.4, hy2 - 4, m.gem);
+    c.cap(hx + 4, hy2 + 4.6, hx + 7.4, hy2 + 4.6, 0.4, 0.4, m.dark, { edge: false, dither: false });
+    c.poly([[hx - 4, hy2 + 1], [hx - 10, hy2 - 2], [hx - 6, hy2 + 4]], m.skin, { tone: 2.4, edge: false });
+  },
+};
+const MED_POSES = poses({ gripX: 31, wIdle: 0.04, windA: -0.4, hitA: 0.5, stand: { handB: [11, 28] } });
+
+// ================================================ BOUNTY HUNTER ================================================
+const BH = {
+  sh: 6.6, armR: 3, legR: 3.4, footR: 4.4, handR: 2.4, bracer: 'armorD', drop: 3, headDy: 2,
+  mats: c => ({
+    skin: c.mat('skin', [196, 200, 72]), sleeve: c.mat('sleeve', [96, 70, 52]), leg: c.mat('leg', [60, 46, 44]), boot: c.mat('boot', [44, 34, 34]), armor: c.mat('armor', [112, 78, 56]),
+    armorD: c.mat('armorD', [64, 46, 38]), scarf: c.mat('scarf', [204, 46, 54]), steel: c.mat('steel', [206, 212, 226]), gold: c.mat('gold', [230, 180, 72]),
+    eye: c.mat('eye', [255, 80, 60], { flat: true }), dark: c.mat('dark', [22, 16, 18], { flat: true }),
+  }),
+  weapon(X) {   // jitte: jagged blade
+    const { c, m, gx, gy, A } = X, h = xf([[0, 6], [0, -1]], gx, gy, A);
+    c.cap(h[0][0], h[0][1], h[1][0], h[1][1], 1.2, 1.2, m.armorD, { edge: false });
+    c.poly(xf([[-1.8, -2], [1.8, -2], [2.4, -12], [0.4, -20], [-1.8, -12]], gx, gy, A), m.steel, { tone: 2.8, g: [1, -0.3] });
+    for (const [px, py] of [[2.6, -7], [2.8, -12]]) { const q = xf([[px, py], [px + 3, py - 1.4]], gx, gy, A); c.cap(q[0][0], q[0][1], q[1][0], q[1][1], 0.8, 0.3, m.steel, { edge: false, dither: false }); }
+  },
+  back(X) {   // sawblade on the back
+    const { c, m, cx, b, ln } = X, gx = cx - 8 + ln, gy = 15 + b;
+    for (let k = 0; k < 10; k++) { const an = k * 0.628; c.cap(gx + Math.cos(an) * 6, gy + Math.sin(an) * 6, gx + Math.cos(an) * 9, gy + Math.sin(an) * 9, 1.2, 0.5, m.steel, { edge: false }); }
+    c.ell(gx, gy, 6.6, 6.6, m.steel); c.ell(gx, gy, 2.2, 2.2, m.armorD, { edge: false, dither: false });
+  },
+  body(X) {
+    const { c, m, cx, b, ln, hy } = X;
+    c.ell(cx + ln * 0.5, 27 + b * 0.5, 5.8, 5.6, m.leg);
+    c.ell(cx + ln, 20 + b, 7.2, 8, m.armor);
+    c.poly([[cx - 4 + ln, 13 + b], [cx + 6 + ln, 13 + b], [cx + 4 + ln, 24 + b], [cx - 2 + ln, 24 + b]], m.scarf, { tone: 2.2, edge: false });
+    c.poly([[cx - 6, hy], [cx + 7, hy], [cx + 7, hy + 2.4], [cx - 6, hy + 2.4]], m.gold, { tone: 2.1, edge: false });
+    c.poly([[cx - 6, hy + 2.4], [cx + 8, hy + 2.4], [cx + 9, hy + 10], [cx + 1, hy + 12], [cx - 7, hy + 9]], m.armorD, { tone: 2, g: [-0.6, -0.8] });
+    c.ell(cx - 6 + ln, 14.5 + b, 5, 3.8, m.armor); c.ell(cx + 9 + ln, 15 + b, 5.2, 3.8, m.armor);
+    c.poly([[cx - 9 + ln, 13 + b], [cx - 7 + ln, 7 + b], [cx - 4 + ln, 13 + b]], m.steel, { tone: 2.6, edge: false });
+  },
+  head(X) {
+    const { c, m, hc } = X, hx = hc[0] + 1, hy2 = hc[1] + 3;
+    c.poly([[hx - 5, hy2 - 3], [hx - 14, hy2 - 10], [hx - 10, hy2 + 1]], m.skin, { tone: 2.4 });                                            // big pointed ears
+    c.poly([[hx + 4, hy2 - 5], [hx + 10, hy2 - 15], [hx + 12, hy2 - 3]], m.skin, { tone: 2.4 });
+    c.ell(hx + 1, hy2 - 0.5, 7.6, 7.6, m.skin);
+    c.ell(hx + 3, hy2 + 1, 6, 6, m.skin);
+    c.poly([[hx + 1, hy2 - 3], [hx + 10, hy2 - 1.8], [hx + 9, hy2 - 0.4], [hx + 1, hy2 - 1.6]], m.dark, { tone: 0, edge: false });
+    c.px(hx + 4, hy2 - 0.4, m.eye); c.px(hx + 5, hy2 - 0.4, m.eye); c.px(hx + 8, hy2 - 0.4, m.eye);
+    c.poly([[hx - 1, hy2 + 2.4], [hx + 11, hy2 + 2], [hx + 10, hy2 + 8], [hx + 4, hy2 + 10], [hx - 1, hy2 + 7]], m.scarf, { tone: 2.2, edge: false });   // red mask
+    c.px(hx + 7, hy2 + 3, m.armorD, 1);
+  },
+};
+const BH_POSES = poses({ gripX: 30, wIdle: 0.3, windA: -0.6, hitA: 1.5, stand: { hipY: 36, footF: [25, 43], footB: [14, 43], handF: [30, 33], handB: [11, 34] } });
+
+// ================================================ ENIGMA ================================================
+const ENI = {
+  sh: 7.8, armR: 3.4, legR: 3.6, footR: 4.5, handR: 2.6, bracer: 'rim',
+  mats: c => ({
+    skin: c.mat('skin', [76, 120, 210]), sleeve: c.mat('sleeve', [46, 42, 118]), leg: c.mat('leg', [30, 28, 84]), boot: c.mat('boot', [20, 18, 56]), robe: c.mat('robe', [62, 50, 146]),
+    robeD: c.mat('robeD', [30, 24, 84]), rim: c.mat('rim', [176, 96, 244]), hood: c.mat('hood', [36, 32, 102]),
+    glow: c.mat('glow', [160, 130, 255], { flat: true }), eye: c.mat('eye', [255, 196, 255], { flat: true }), dark: c.mat('dark', [10, 8, 30], { flat: true }),
+  }),
+  weapon(X) {   // black-hole orb
+    const { c, m, gx, gy, A } = X, o = xf([[0, -10]], gx, gy, A)[0];
+    c.ell(o[0], o[1], 5.6, 5.6, m.rim, { edge: false, dither: false }); c.ell(o[0], o[1], 3.8, 3.8, m.dark, { edge: false, dither: false });
+    c.px(o[0] - 2, o[1] - 2, m.eye);
+  },
+  backSkirt(X) { const { c, m, cx, hy } = X; c.poly([[cx - 6, 13 + X.b], [cx + 3, 13 + X.b], [cx + 2, hy + 15], [cx - 9, hy + 17], [cx - 15, hy + 9], [cx - 12, hy - 4]], m.robeD, { tone: 1.6, edge: false }); },
+  body(X) {
+    const { c, m, cx, b, ln, hy } = X;
+    c.ell(cx + ln * 0.5, 27 + b * 0.5, 5.8, 5.6, m.sleeve);
+    c.ell(cx + ln, 20 + b, 7.4, 8.2, m.robe);
+    c.cap(cx - 5 + ln, 13 + b, cx + 5 + ln, 25 + b, 0.5, 0.5, m.rim, { edge: false, dither: false }); c.cap(cx + 5 + ln, 13 + b, cx - 5 + ln, 25 + b, 0.5, 0.5, m.rim, { edge: false, dither: false });
+    c.poly([[cx - 6, hy], [cx + 7, hy], [cx + 7, hy + 2.4], [cx - 6, hy + 2.4]], m.rim, { tone: 2.1, edge: false });
+    c.poly([[cx - 6, hy + 2.4], [cx + 8, hy + 2.4], [cx + 10, hy + 13], [cx + 1, hy + 15], [cx - 7, hy + 12]], m.robe, { tone: 2, g: [-0.6, -0.8] });
+    c.ell(cx - 5 + ln, 14.5 + b, 4.8, 3.8, m.hood); c.ell(cx + 9 + ln, 15 + b, 5, 3.8, m.hood);
+  },
+  head(X) {
+    const { c, m, hc } = X, hx = hc[0], hy2 = hc[1];
+    c.ell(hx - 1, hy2 - 0.5, 9, 9.4, m.rim);                                                                                                  // aura rim
+    c.ell(hx - 1, hy2 - 0.5, 8, 8.4, m.hood);                                                                                                 // hood
+    c.poly([[hx - 5, hy2 - 9], [hx + 1, hy2 - 14], [hx + 7, hy2 - 9]], m.hood, { tone: 2, edge: false });
+    c.ell(hx + 2.4, hy2 + 1.2, 5, 6.2, m.skin);                                                                                               // blue face
+    c.poly([[hx + 1, hy2 - 3], [hx + 8, hy2 - 2], [hx + 7, hy2 - 0.4], [hx + 1, hy2 - 1.6]], m.dark, { tone: 0, edge: false });
+    c.px(hx + 3, hy2 - 0.6, m.eye); c.px(hx + 4, hy2 - 0.6, m.eye); c.px(hx + 7, hy2 - 0.6, m.eye);
+    c.cap(hx + 3, hy2 + 4, hx + 6.6, hy2 + 4, 0.4, 0.4, m.glow, { edge: false, dither: false });
+    c.cap(hx + 5, hy2 + 1, hx + 5, hy2 + 3, 0.3, 0.3, m.glow, { edge: false, dither: false });
+  },
+};
+const ENI_POSES = poses({ gripX: 32, wIdle: 0.06, windA: -0.3, hitA: 0.8 });
+
 // ================================================ output ================================================
 function rotCCW(grid) { const H = grid.length, W = grid[0].length, out = []; for (let r = 0; r < W; r++) { let s = ''; for (let c = 0; c < H; c++) s += grid[c][W - 1 - r]; out.push(s); } return out; }
 function cropTrim(grid) {
@@ -1459,6 +1617,7 @@ build('kunkka', KUNK, KUNK_POSES); build('windrunner', WR, WR_POSES); build('ogr
 build('antimage', AM, AM_POSES); build('mirana', MIR, MIR_POSES); build('sand_king', SAND, SAND_POSES); build('rattletrap', CLK, CLK_POSES);
 build('invoker', INV, INV_POSES); build('vengefulspirit', VS, VS_POSES); build('templar_assassin', TA, TA_POSES); build('warlock', WARL, WARL_POSES);
 build('spirit_breaker', SB, SB_POSES); build('death_prophet', DP, DP_POSES); build('queenofpain', QOP, QOP_POSES); build('shadow_shaman', SS, SS_POSES);
+build('tiny', TINY, TINY_POSES); build('medusa', MED, MED_POSES); build('bounty_hunter', BH, BH_POSES); build('enigma', ENI, ENI_POSES);
 build('lich', LICH, LICH_POSES); build('slark', SLARK, SLARK_POSES); build('doom_bringer', DOOM, DOOM_POSES); build('dragon_knight', DK, DK_POSES);
 
 // roster: order is the kill-chain order (each killer becomes the next walker)
@@ -1498,6 +1657,10 @@ const roster = [
   { id: 'death_prophet', name: 'Death Prophet', bolt: [150, 255, 176], abilities: ['Crypt Swarm', 'Silence', 'Spirit Siphon', 'Exorcism'] },
   { id: 'queenofpain', name: 'Queen of Pain', bolt: [255, 90, 120], abilities: ['Shadow Strike', 'Blink', 'Scream of Pain', 'Sonic Wave'] },
   { id: 'shadow_shaman', name: 'Shadow Shaman', bolt: [120, 255, 160], abilities: ['Ether Shock', 'Hex', 'Shackles', 'Mass Serpent Ward'] },
+  { id: 'tiny', name: 'Tiny', bolt: [170, 170, 180], abilities: ['Avalanche', 'Toss', 'Tree Grab', 'Grow'] },
+  { id: 'medusa', name: 'Medusa', bolt: [120, 255, 120], abilities: ['Split Shot', 'Mystic Snake', 'Mana Shield', 'Stone Gaze'] },
+  { id: 'bounty_hunter', name: 'Bounty Hunter', bolt: [255, 200, 70], abilities: ['Shuriken Toss', 'Jinada', 'Shadow Walk', 'Track'] },
+  { id: 'enigma', name: 'Enigma', bolt: [176, 96, 244], abilities: ['Malefice', 'Demonic Conversion', 'Midnight Pulse', 'Black Hole'] },
   { id: 'zuus', name: 'Zeus', bolt: [255, 244, 140], abilities: ['Arc Lightning', 'Lightning Bolt', 'Heavenly Jump', "Thundergod's Wrath"] },
 ];
 fs.writeFileSync(path.join(root, 'roster.json'), JSON.stringify(roster, null, 2) + '\n');

@@ -525,6 +525,66 @@
     ]
   },
   {
+    "id": "tiny",
+    "name": "Tiny",
+    "bolt": [
+      170,
+      170,
+      180
+    ],
+    "abilities": [
+      "Avalanche",
+      "Toss",
+      "Tree Grab",
+      "Grow"
+    ]
+  },
+  {
+    "id": "medusa",
+    "name": "Medusa",
+    "bolt": [
+      120,
+      255,
+      120
+    ],
+    "abilities": [
+      "Split Shot",
+      "Mystic Snake",
+      "Mana Shield",
+      "Stone Gaze"
+    ]
+  },
+  {
+    "id": "bounty_hunter",
+    "name": "Bounty Hunter",
+    "bolt": [
+      255,
+      200,
+      70
+    ],
+    "abilities": [
+      "Shuriken Toss",
+      "Jinada",
+      "Shadow Walk",
+      "Track"
+    ]
+  },
+  {
+    "id": "enigma",
+    "name": "Enigma",
+    "bolt": [
+      176,
+      96,
+      244
+    ],
+    "abilities": [
+      "Malefice",
+      "Demonic Conversion",
+      "Midnight Pulse",
+      "Black Hole"
+    ]
+  },
+  {
     "id": "zuus",
     "name": "Zeus",
     "bolt": [
