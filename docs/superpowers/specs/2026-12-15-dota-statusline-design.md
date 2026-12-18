@@ -130,9 +130,9 @@ Statusline mode, when built, must use `refreshInterval` of 3 s or more; a proces
 - It refuses to touch a `settings.json` it cannot parse as a JSON object.
 - It warns if `node` is not on PATH. It does not set a `statusLine` (statusline mode is not built).
 
-## Roster and status (2026-12-17)
+## Roster and status (2026-12-18)
 
-Twelve heroes, in kill-chain order (each killer becomes the next walker). Each has idle, two walk, two attack and two death frames at 48 px, and a four-ability kit in `src/pane.js` (`ABIL.<id>`). `sprites/roster.json` lists them and is the source of truth for chain order; `gen/heroes.js` (Axe, Necrophos) and `gen/heroes_batch1.js` (the rest) draw them.
+Thirty-two heroes, in kill-chain order (each killer becomes the next walker). Each has idle, two walk, two attack and two death frames at 48 px, and a four-ability kit in `src/pane.js` (`ABIL.<id>`). `sprites/roster.json` lists them and is the source of truth for chain order; `gen/heroes.js` (Axe, Necrophos) and `gen/heroes_batch1.js` (the rest) draw them.
 
 | # | Hero (folder) | Abilities |
 |---|---|---|
@@ -147,15 +147,35 @@ Twelve heroes, in kill-chain order (each killer becomes the next walker). Each h
 | 9 | Drow Ranger (`drow_ranger`) | Frost Arrows, Gust, Multishot, Marksmanship |
 | 10 | Earthshaker (`earthshaker`) | Fissure, Enchant Totem, Aftershock, Echo Slam |
 | 11 | Phantom Assassin (`phantom_assassin`) | Stifling Dagger, Phantom Strike, Blur, Coup de Grace |
-| 12 | Zeus (`zuus`) | Arc Lightning, Lightning Bolt, Heavenly Jump, Thundergod's Wrath |
+| 12 | Tidehunter (`tidehunter`) | Gush, Kraken Shell, Anchor Smash, Ravage |
+| 13 | Bristleback (`bristleback`) | Viscous Nasal Goo, Quill Spray, Bristleback, Warpath |
+| 14 | Luna (`luna`) | Lucent Beam, Moon Glaive, Lunar Blessing, Eclipse |
+| 15 | Rubick (`rubick`) | Telekinesis, Fade Bolt, Arcane Supremacy, Spell Steal |
+| 16 | Kunkka (`kunkka`) | Torrent, Tidebringer, X Marks the Spot, Ghostship |
+| 17 | Windranger (`windrunner`) | Shackleshot, Powershot, Windrun, Focus Fire |
+| 18 | Ogre Magi (`ogre_magi`) | Fireblast, Ignite, Bloodlust, Multicast |
+| 19 | Shadow Fiend (`nevermore`) | Shadowraze, Necromastery, Presence of the Dark Lord, Requiem of Souls |
+| 20 | Lich (`lich`) | Frost Blast, Frost Shield, Sinister Gaze, Chain Frost |
+| 21 | Slark (`slark`) | Dark Pact, Pounce, Essence Shift, Shadow Dance |
+| 22 | Doom (`doom_bringer`) | Devour, Scorched Earth, Infernal Blade, Doom |
+| 23 | Dragon Knight (`dragon_knight`) | Breathe Fire, Dragon Tail, Dragon Blood, Elder Dragon Form |
+| 24 | Anti-Mage (`antimage`) | Mana Break, Blink, Counterspell, Mana Void |
+| 25 | Mirana (`mirana`) | Starstorm, Sacred Arrow, Leap, Moonlight Shadow |
+| 26 | Sand King (`sand_king`) | Burrowstrike, Sand Storm, Caustic Finale, Epicenter |
+| 27 | Clockwerk (`rattletrap`) | Battery Assault, Power Cogs, Rocket Flare, Hookshot |
+| 28 | Invoker (`invoker`) | Cold Snap, Tornado, Sun Strike, Chaos Meteor |
+| 29 | Vengeful Spirit (`vengefulspirit`) | Magic Missile, Wave of Terror, Vengeance Aura, Nether Swap |
+| 30 | Templar Assassin (`templar_assassin`) | Refraction, Meld, Psi Blades, Psionic Trap |
+| 31 | Warlock (`warlock`) | Fatal Bonds, Shadow Word, Upheaval, Chaotic Offering |
+| 32 | Zeus (`zuus`) | Arc Lightning, Lightning Bolt, Heavenly Jump, Thundergod's Wrath |
 
 Items: Blink Dagger and Eul's Scepter appear on some cycles. A cycle picks the killer's ability as `floor(k / N) % 4`, so every ability shows over N x 4 cycles (16 s each).
 
 Art method: sprites are drawn from pose numbers by `gen/rig.js` (shaded ellipses, capsules and polygons, 5-shade ramps). Valve portraits, fetched into the gitignored `assets-src/`, are colour and gear reference only. A hero may use at most 62 distinct colours across all frames (the palette letter pool); flat materials count as one colour each.
 
-Measured CPU with 12 heroes (130 columns, whole PC, runs vary by about 40%): working 0.16 to 0.23%, tool about 0.24%, permission about 0.13%, idle about 0.29%. Idle is above the earlier 0.13% because idle heroes now cast abilities at each other; the owner's accepted level is about 0.22% while working.
+Measured CPU with 32 heroes (130 columns, whole PC, runs vary by about 40%): working 0.20 to 0.28%, tool about 0.23%, permission about 0.11%, idle about 0.20 to 0.23%. Idle heroes cast abilities at each other, which keeps idle close to working. The owner accepted about 0.22% while working; a profile (node --cpu-prof, 25 s) showed 98% of the time idle, with the sprite file reads at startup as the main non-idle cost.
 
-Known weak spots: faces are a few pixels; Dismember, Laguna Blade and Shrapnel effects are thin; Omnislash's teleport reads weakly; Earthshaker's head blends into the body.
+Known weak spots: faces are a few pixels; thin effects are Dismember, Laguna Blade, Shrapnel, Shackleshot, Tidebringer, Moon Glaive, Sacred Arrow, Starstorm and Magic Missile; Omnislash's teleport reads weakly; Earthshaker's head blends into the body; Sand King is a flat tan mass with its tail merged in; Ogre Magi's second head reads as an orange blob; Doom's horns clip at the top edge; Chaotic Offering's golem is hidden by the fire pillar.
 
 ## Builder-check answers
 
@@ -167,7 +187,7 @@ Known weak spots: faces are a few pixels; Dismember, Laguna Blade and Shrapnel e
 ## Next steps (owner's order)
 
 1. Ability and item effects: Blink Dagger, Eul's Scepter, and every hero's abilities hand-drawn. For Axe and Necrophos that means base abilities and the ultimate as of the current patch (Axe: Berserker's Call, Battle Hunger, Counter Helix, Culling Blade; Necrophos: Death Pulse, Ghost Shroud, Heartstopper Aura, Reaper's Scythe). Aghanim's Scepter, Shard and talents come in later batches.
-2. Heroes in batches (batches 1 and 2 done: twelve heroes; about 113 to go).
+2. Heroes in batches (batches 1 to 7 done: 32 heroes; about 93 to go).
 3. A CLI statusline mode with `refreshInterval` of 3 s or more, sharing the pane's engine.
 4. Camel-style extra states (finished, error, rate limit).
 

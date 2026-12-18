@@ -108,7 +108,7 @@ Exit: measured CPU early, and the engine reworked until it was close to the budg
 
 ## Phase 6: kill chain and Claude reactions - PARTIAL
 
-- 6.1 Kill chain sequencer: done for two heroes alternating with a basic strike and a coloured bolt. Done for the twelve-hero roster (`sprites/roster.json`): each killer finishes the walker with one of its four abilities, and Blink Dagger and Eul's Scepter appear on some cycles.
+- 6.1 Kill chain sequencer: done for two heroes alternating with a basic strike and a coloured bolt. Done for the 32-hero roster (`sprites/roster.json`): each killer finishes the walker with one of its four abilities, and Blink Dagger and Eul's Scepter appear on some cycles.
 - 6.2 Hook writer `src/hook.js`: UserPromptSubmit and PostToolUse give working, PreToolUse gives tool, PermissionRequest and Notification(permission_prompt) give permission, Stop gives idle. Done. Extra states from camel (finished, error, rate limit) are not built.
 - 6.3 Scene behavior per state: working advances the chain, tool adds sparks (the hero does not yet cast an ability), permission freezes the chain with a blinking "?" bubble, idle plays the in-place skirmish. Done, including ability casting while a tool runs.
 
@@ -124,9 +124,9 @@ Exit: measured CPU early, and the engine reworked until it was close to the budg
 - 8.1 Write the batch recipe: how to add a hero (reference portraits for colour, pose numbers in `gen/heroes.js`, palette, frames, abilities, verify) and the per-hero checklist.
 - 8.2 Propose the first batch of about 10 heroes, with Blink Dagger and Eul's Scepter, and ask the owner to approve the list.
 
-## Status 2026-12-17
+## Status 2026-12-18
 
-Abilities for all twelve heroes and Blink Dagger and Eul's Scepter are built and every effect has been viewed as rendered frames. Heroes added: Pudge, Sven, Crystal Maiden, Juggernaut, Lina, Sniper (batch 1), Drow Ranger, Earthshaker, Phantom Assassin, Zeus (batch 2). The batch recipe (phase 8.1) is: add a spec to `gen/heroes_batch1.js` (materials, weapon, body, head), a `poses()` line and a `build()` call, add a roster entry, add `ABIL.<id>` in `src/pane.js`, render frames with `gen/sheet.js`, then run `bin\updator.exe update`.
+Abilities for all 32 heroes and Blink Dagger and Eul's Scepter are built and every effect has been viewed as rendered frames. Heroes added: Pudge, Sven, Crystal Maiden, Juggernaut, Lina, Sniper (batch 1); Drow Ranger, Earthshaker, Phantom Assassin, Zeus (batch 2); Tidehunter, Bristleback, Luna, Rubick (batch 3); Kunkka, Windranger, Ogre Magi, Shadow Fiend (batch 4); Lich, Slark, Doom, Dragon Knight (batch 5); Anti-Mage, Mirana, Sand King, Clockwerk (batch 6); Invoker, Vengeful Spirit, Templar Assassin, Warlock (batch 7). The batch recipe (phase 8.1) is: add a spec to `gen/heroes_batch1.js` (materials, weapon, body, head), a `poses()` line and a `build()` call, add a roster entry, add `ABIL.<id>` in `src/pane.js`, render frames with `gen/sheet.js`, then run `bin\updator.exe update`.
 
 ## Next steps (owner's order)
 
